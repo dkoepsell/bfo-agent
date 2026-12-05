@@ -65,6 +65,12 @@ from .storage import (
 # concurrent writers; a single lock serializes proposal/commit operations.
 _lock = threading.Lock()
 _registry: OntologyRegistry | None = None
+# Guards the one-time registry build. Without it, every request that arrives
+# while the first build is still loading the library (e.g. live-UML event
+# streams reconnecting the moment the server restarts) starts its own full
+# load of every ontology, and the copies pile up until the box runs out of
+# memory.
+_registry_init_lock = threading.Lock()
 _proposer: LLMProposer | None = None
 _extractor: ClaimExtractor | None = None
 _norm_extractor = None   # chainlab.NormExtractor, lazily built
@@ -74,17 +80,20 @@ _proposal_cache: dict[str, Proposal] = {}
 
 def _get_registry() -> OntologyRegistry:
     global _registry
-    if _registry is None:
-        active = config.active_ontology_name()
-        if active is None:
-            raise RuntimeError(
-                "No active ontology name in config. Did phase 1 run?"
+    if _registry is not None:
+        return _registry
+    with _registry_init_lock:
+        if _registry is None:
+            active = config.active_ontology_name()
+            if active is None:
+                raise RuntimeError(
+                    "No active ontology name in config. Did phase 1 run?"
+                )
+            _registry = OntologyRegistry(
+                bfo_path=config.BFO_PATH,
+                library_root=config.LIBRARY_ROOT,
+                active_name=active,
             )
-        _registry = OntologyRegistry(
-            bfo_path=config.BFO_PATH,
-            library_root=config.LIBRARY_ROOT,
-            active_name=active,
-        )
     return _registry
 
 
