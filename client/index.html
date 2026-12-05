@@ -396,6 +396,7 @@
   </div>
 
   <div class="header-right">
+    <a class="app-link" id="uml-link" href="/uml" target="_blank" rel="noopener" title="Live UML diagram of the ontology, in its own window">Live UML ↗</a>
     <a class="app-link" href="/case/" title="SOoL Case Reader — legal opinion analyzer">Case Reader ↗</a>
     <div class="stats" id="stats">connecting...</div>
   </div>
@@ -484,6 +485,7 @@
       <div class="tab" data-tab="audits">Audits</div>
       <div class="tab" data-tab="aperture">Scope</div>
       <div class="tab" data-tab="live">Live</div>
+      <div class="tab" data-tab="uml" title="The ontology as a UML class diagram, redrawn as commits land (OWL → UML)">UML</div>
     </div>
     <div class="pane-body" id="right-body">
       <div id="tab-proposal" class="tab-pane">
@@ -730,6 +732,13 @@
           commit, newest on top. Tails the session logs; never touches the feed.
         </div>
         <div id="live-feed" class="live-feed"><div class="muted">No feeding job selected.</div></div>
+      </div>
+
+      <div id="tab-uml" class="tab-pane" style="display:none; height:100%;">
+        <!-- Live UML (client/uml.html): loaded on first view, follows the
+             active ontology, redraws on each commit. -->
+        <iframe id="uml-frame" title="Live UML"
+                style="width:100%; height:calc(100vh - 140px); border:1px solid var(--border); border-radius:4px; background:#f7f5ef;"></iframe>
       </div>
     </div>
   </section>
@@ -1763,6 +1772,13 @@ document.getElementById("argmap-filter").addEventListener("input", function () {
 });
 
 // ---------- tabs ----------
+// The live UML page: Flask serves it at /uml; behind the production proxy the
+// client files are static and it is uml.html next to this page.
+function umlPageUrl() {
+  if (window.location.protocol === "file:") return "uml.html";
+  return API === "" ? "/uml" : "uml.html";
+}
+
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
   document.querySelectorAll(".tab-pane").forEach(p => p.style.display = p.id === `tab-${name}` ? "" : "none");
@@ -1772,9 +1788,14 @@ function switchTab(name) {
   if (name === "extract") initJobsOnFirstView();
   if (name === "audits") initAuditsOnFirstView();
   if (name === "live") { liveEnter(); } else { liveLeave(); }
+  if (name === "uml") {
+    const f = document.getElementById("uml-frame");
+    if (!f.src) f.src = umlPageUrl() + "?embed=1";
+  }
 }
 
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => switchTab(t.dataset.tab));
+document.getElementById("uml-link").href = umlPageUrl();
 
 // ---------- live tab ----------
 // Read-only SSE panel: tails GET /jobs/<id>/stream and correlates the main +

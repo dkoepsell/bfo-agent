@@ -21,6 +21,7 @@ import re as _re
 import threading
 import time
 import types
+from collections import deque
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -54,6 +55,9 @@ log = logging.getLogger(__name__)
 # on the 4GB host, concurrent requests stacking reasoner runs can freeze the
 # whole box (incident 2026-07-02). Serialize them process-wide.
 _REASONER_LOCK = threading.Lock()
+
+# How many recent commits the live UML view can focus on (app/live_uml.py).
+LIVE_TOUCH_HISTORY = 500
 
 
 class ReasonerTimeout(Exception):
@@ -418,6 +422,12 @@ class OntologyManager:
         self.canonical_iris: set[str] = set()
         # QS-D8: illustrative individuals pending write to examples.owl.
         self._illustrative: list[tuple[str, str, str]] = []
+        # Live UML view (app/live_uml.py): a counter bumped on every change to
+        # the in-memory ontology, and the classes each recent commit touched,
+        # so the viewer can redraw on change and focus on what just arrived.
+        # Pure bookkeeping: nothing here reads them on the feed path.
+        self.revision = 0
+        self.recent_touched: deque = deque(maxlen=LIVE_TOUCH_HISTORY)
 
         self._load()
 
@@ -2259,10 +2269,13 @@ class OntologyManager:
                 return False
         if delta is not None:
             delta.is_a_added.append((cls.iri, restriction))
-        elif getattr(self, "_tbox_mirror", None) is not None:
+        else:
             # Delta-less caller (scaffolding) writes for keeps: keep the
-            # reduced-world TBox mirror in step (speed change 1).
-            self._refresh_mirror_subject(cls.iri)
+            # reduced-world TBox mirror in step (speed change 1), and let the
+            # live UML view know the graph changed.
+            if getattr(self, "_tbox_mirror", None) is not None:
+                self._refresh_mirror_subject(cls.iri)
+            self._bump_live()
         return True
 
     def add_class_expression(
@@ -2319,10 +2332,13 @@ class OntologyManager:
                 return False
         if delta is not None:
             delta.is_a_added.append((cls.iri, target))
-        elif getattr(self, "_tbox_mirror", None) is not None:
+        else:
             # Delta-less caller (scaffolding) writes for keeps: keep the
-            # reduced-world TBox mirror in step (speed change 1).
-            self._refresh_mirror_subject(cls.iri)
+            # reduced-world TBox mirror in step (speed change 1), and let the
+            # live UML view know the graph changed.
+            if getattr(self, "_tbox_mirror", None) is not None:
+                self._refresh_mirror_subject(cls.iri)
+            self._bump_live()
         return True
 
     def annotate_incoherence(self, class_ref: str, text: str) -> bool:
@@ -2356,6 +2372,7 @@ class OntologyManager:
                 getattr(cls, "incoherenceEvidence").append(text)
             except Exception:
                 return False
+        self._bump_live()
         return True
 
     def has_restriction_on(self, class_ref: str, prop_frag: str) -> bool:
@@ -2493,7 +2510,33 @@ class OntologyManager:
         # reuse them (speed change 5). No-op unless IRI_RESERVATION_ENABLED.
         self._update_iri_reservations(delta)
 
+        self._note_live_commit(proposal)
+
         return warnings
+
+    def _bump_live(self) -> None:
+        """The in-memory graph changed: the live UML view redraws."""
+        self.revision = getattr(self, "revision", 0) + 1
+
+    def _note_live_commit(self, proposal) -> None:
+        """Record a committed proposal for the live UML view. Never raises:
+        the view is a bystander and must not be able to fail a commit."""
+        try:
+            frags = sorted(self.proposal_touched_iris(proposal))
+        except Exception:  # noqa: BLE001
+            frags = []
+        self._bump_live()
+        if not hasattr(self, "recent_touched"):
+            self.recent_touched = deque(maxlen=LIVE_TOUCH_HISTORY)
+        text = (getattr(proposal, "claim_text", None)
+                or getattr(proposal, "utterance", None) or "")
+        self.recent_touched.append({
+            "revision": self.revision,
+            "at": time.time(),
+            "frags": frags,
+            "proposal_id": getattr(proposal, "proposal_id", None),
+            "text": str(text)[:240],
+        })
 
     def _verify_saved_coherent(
         self, exclude_axioms: Optional[list[dict]] = None
@@ -2744,6 +2787,7 @@ class OntologyManager:
                          "_working_depth_cache"):
                 self.__dict__.pop(attr, None)
             self.save()
+            self._bump_live()
         return removed
 
     def _verify_saved_coherent_legacy(

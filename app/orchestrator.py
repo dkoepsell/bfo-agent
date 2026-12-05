@@ -3384,6 +3384,14 @@ def create_app() -> Flask:
     from .report import service as report_service
     report_service.register(app)
 
+    # --- Live UML (OWL -> UML) ------------------------------------------------
+    # The ontology drawn as a UML class diagram while it is being built: the
+    # in-memory graph is snapshotted under the same lock as the feed (tens of
+    # ms), rendered by the vendored owl2uml, and a Server-Sent Events stream
+    # announces each new revision. /uml is the viewer page.
+    from . import live_uml
+    live_uml.register(app, _resolve_ontology_for_read, _lock)
+
     # --- Recognition layer (SPEC-recognition-layer.md P8) ---------------------
     # The chain and the kernel are declared, not inferred: an ontology says
     # which institution it models, and that declaration fixes which of the
