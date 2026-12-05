@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>BFO-Agent · Live UML</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  :root {
+    --bg: #0f1115; --panel: #161a22; --panel-2: #1d2230; --text: #e8ecf1;
+    --muted: #8a93a6; --accent: #7dd3fc; --good: #86efac; --bad: #fca5a5;
+    --warn: #fcd34d; --border: #2a2f3d; --canvas: #f7f5ef;
+    --new: #e4572e; --recent: #f2a541;
+    --font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 13px -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+         display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 14px;
+           border-bottom: 1px solid var(--border); background: var(--panel); }
+  header h1 { font-size: 13px; margin: 0; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+  header h1 a { color: var(--muted); text-decoration: none; font-weight: 400; }
+  body.embed header h1 { display: none; }
+  .ctl { display: flex; align-items: center; gap: 6px; font-family: var(--font); font-size: 12px; color: var(--muted); }
+  select, input[type=number], button {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 8px; font: 12px var(--font);
+  }
+  input[type=number] { width: 56px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.on { border-color: var(--warn); color: var(--warn); }
+  #status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .status { margin-left: auto; max-width: 52ch; min-width: 0; font-family: var(--font); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.live { background: var(--good); box-shadow: 0 0 6px var(--good); }
+  .dot.busy { background: var(--warn); animation: pulse 1s infinite; }
+  .dot.err { background: var(--bad); }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  main { flex: 1; display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
+  main.noside { grid-template-columns: 1fr 0; }
+  body.embed main { grid-template-columns: 1fr 250px; }
+  body.embed main.noside { grid-template-columns: 1fr 0; }
+  #canvas { position: relative; background: var(--canvas); min-height: 0; overflow: hidden; }
+  #canvas > svg { width: 100%; height: 100%; display: block; }
+  #empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+           color: #6b6a66; font-size: 14px; padding: 40px; text-align: center; line-height: 1.6; }
+  #toast { position: absolute; left: 12px; bottom: 12px; background: rgba(22,26,34,.92); color: var(--text);
+           font: 12px var(--font); padding: 6px 10px; border-radius: 4px; max-width: 70%;
+           opacity: 0; transition: opacity .3s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+  .zoom { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .zoom button { background: #fff; color: #333; border-color: #c9c6bd; width: 30px; padding: 4px 0; }
+
+  aside { border-left: 1px solid var(--border); background: var(--panel); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  aside h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+             margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--panel-2); }
+  .scroll { overflow-y: auto; padding: 8px 12px; }
+  #commits { flex: 1 1 55%; }
+  #detail { flex: 1 1 45%; border-top: 1px solid var(--border); }
+  .commit { padding: 6px 0 8px; border-bottom: 1px dashed var(--border); }
+  .commit .rev { font: 11px var(--font); color: var(--muted); }
+  .commit .txt { margin: 3px 0 4px; line-height: 1.4; }
+  .commit.newest .rev { color: var(--new); }
+  .chip { display: inline-block; font: 11px var(--font); padding: 1px 6px; margin: 2px 4px 0 0; border-radius: 10px;
+          border: 1px solid var(--border); color: var(--accent); cursor: pointer; }
+  .chip:hover { border-color: var(--accent); }
+  .chip.off { color: var(--muted); cursor: default; }
+  pre { white-space: pre-wrap; word-break: break-word; font: 11.5px/1.45 var(--font); color: var(--text); margin: 6px 0 0; }
+  .muted { color: var(--muted); }
+
+  /* highlights on owl2uml's Graphviz nodes */
+  g.node.live-hit > polygon, g.node.live-hit > path { stroke-width: 3px; }
+  g.node.live-new > polygon, g.node.live-new > path { stroke: var(--new) !important; stroke-width: 3.5px !important; }
+  g.node.live-new { filter: drop-shadow(0 0 6px rgba(228,87,46,.75)); }
+  g.node.live-recent > polygon, g.node.live-recent > path { stroke: var(--recent) !important; stroke-width: 2.5px !important; }
+  g.node.live-sel > polygon, g.node.live-sel > path { stroke: #2563eb !important; stroke-width: 3px !important; }
+  g.node { cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Live UML <a href="/" title="Back to the BFO-Agent workbench">· BFO-Agent</a></h1>
+  <label class="ctl">ontology
+    <select id="onto"><option value="">active (follows workbench)</option></select>
+  </label>
+  <label class="ctl" title="auto: the whole ontology while small, then the neighbourhood of recent commits">view
+    <select id="mode">
+      <option value="auto">auto</option>
+      <option value="focus">recent commits</option>
+      <option value="full">whole ontology</option>
+    </select>
+  </label>
+  <label class="ctl" title="How many recent commits the focus view centres on">commits <input id="recent" type="number" min="1" max="200" value="15"></label>
+  <label class="ctl" title="Hops of neighbouring classes drawn around each touched class">hops <input id="hops" type="number" min="0" max="3" value="1"></label>
+  <button id="pause" title="Stop redrawing (the stream keeps listening)">Pause</button>
+  <button id="refit" title="Fit the drawing to the window">Fit</button>
+  <button id="download" title="Download the current drawing as SVG">SVG ↓</button>
+  <button id="side" title="Show or hide the side panel">Panel</button>
+  <div class="status" id="status-box"><span class="dot" id="dot"></span><span id="status">connecting…</span></div>
+</header>
+<main id="main">
+  <div id="canvas">
+    <div id="empty">Waiting for the ontology…</div>
+    <div class="zoom"><button id="zin">+</button><button id="zout">−</button></div>
+    <div id="toast"></div>
+  </div>
+  <aside>
+    <h2>Recent commits</h2>
+    <div class="scroll" id="commits"><div class="muted">Commits appear here as the feed lands them.</div></div>
+    <h2>Selected</h2>
+    <div class="scroll" id="detail"><div class="muted">Click a class for its OWL.</div></div>
+  </aside>
+</main>
+
+<script>
+/* Live UML viewer.
+   Listens to GET /graph/uml/stream (one event per new revision of the
+   ontology) and fetches GET /graph/uml for the drawing, which the server makes
+   with OWL -> UML (owl2uml). Recently touched classes are outlined: the newest
+   commit in red, the rest of the window in amber. */
+const qs = new URLSearchParams(location.search);
+// Same API base rule as the workbench (index.html): Flask serves this page at
+// /uml (any port); behind the production proxy it is the static uml.html and
+// the app lives under /api.
+const API = qs.get("api") ?? (window.location.protocol === "file:" ? "http://localhost:5000"
+  : (location.port === "5000" || location.pathname === "/uml" || location.pathname.startsWith("/static/"))
+    ? "" : "/api");
+if (qs.get("embed")) document.body.classList.add("embed");
+
+const $ = id => document.getElementById(id);
+const S = {
+  ontology: qs.get("ontology") || "",
+  mode: qs.get("mode") || "auto",
+  recent: +(qs.get("recent") || 15),
+  hops: +(qs.get("hops") || 1),
+  paused: false,
+  es: null,
+  revision: null,      // revision currently drawn
+  wanted: null,        // newest revision announced
+  inflight: false,
+  pz: null,            // svg-pan-zoom instance
+  touched: false,      // user panned/zoomed since the last fit
+  source: null,        // owl2uml's embedded source block
+  focus: [],
+  commits: [],
+  svgText: "",
+  current: "",         // resolved ontology name
+};
+$("mode").value = S.mode; $("recent").value = S.recent; $("hops").value = S.hops;
+
+function status(text, cls) {
+  $("status").textContent = text; $("status-box").title = text;
+  $("dot").className = "dot " + (cls || "");
+}
+let toastTimer;
+function toast(text) {
+  const t = $("toast"); t.textContent = text; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 4000);
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function localName(iri) { return String(iri).split(/[#/]/).pop(); }
+
+function params() {
+  const p = new URLSearchParams({ mode: S.mode, recent: S.recent, neighbours: S.hops });
+  if (S.ontology) p.set("ontology", S.ontology);
+  const c = $("canvas");
+  if (c.clientWidth && c.clientHeight) p.set("aspect", (c.clientWidth / c.clientHeight).toFixed(1));
+  return p.toString();
+}
+
+async function loadOntologies() {
+  try {
+    const r = await fetch(API + "/ontologies"); const d = await r.json();
+    const sel = $("onto");
+    for (const o of d.ontologies || []) {
+      const name = o.name || o;
+      const opt = document.createElement("option");
+      opt.value = name; opt.textContent = name + (name === d.active ? " (active)" : "");
+      sel.appendChild(opt);
+    }
+    sel.value = S.ontology;
+  } catch (e) { /* the selector is a convenience */ }
+}
+
+// ---------------- drawing ----------------
+async function draw(reason) {
+  if (S.paused) return;
+  if (S.inflight) { S.again = true; return; }
+  S.inflight = true; S.again = false;
+  status(`drawing r${S.wanted ?? "?"}…`, "busy");
+  try {
+    const r = await fetch(API + "/graph/uml?" + params());
+    const d = await r.json();
+    if (!r.ok) {
+      status(d.error || ("HTTP " + r.status), d.busy ? "busy" : "err");
+      if (d.busy) setTimeout(() => draw("retry"), 3000);
+      return;
+    }
+    S.current = d.ontology;
+    show(d, reason);
+  } catch (e) {
+    status("render failed: " + e, "err");
+  } finally {
+    S.inflight = false;
+    if (S.again) draw("coalesced");
+  }
+}
+
+function show(d, reason) {
+  S.revision = d.revision; S.focus = d.focus || [];
+  const where = `${d.ontology} · r${d.revision}`;
+  if (!d.svg) {
+    teardown();
+    $("empty").style.display = "flex";
+    $("empty").textContent = d.message || "Nothing to draw yet.";
+    status(`${where} · ${d.total_classes} classes`, "live");
+    return;
+  }
+  const keepView = S.pz && S.touched && reason !== "settings";
+  const view = keepView ? { zoom: S.pz.getZoom(), pan: S.pz.getPan() } : null;
+  teardown();
+  $("empty").style.display = "none";
+  S.svgText = d.svg;
+  const holder = document.createElement("div");
+  holder.innerHTML = d.svg.replace(/^<\?xml[^>]*>\s*/, "");
+  const svg = holder.querySelector("svg");
+  svg.removeAttribute("width"); svg.removeAttribute("height");
+  svg.id = "uml";
+  $("canvas").insertBefore(svg, $("canvas").firstChild);
+  const src = svg.querySelector("#o2u-source");
+  try { S.source = src ? JSON.parse(src.textContent) : null; } catch { S.source = null; }
+  highlight(svg);
+  S.pz = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true,
+                           minZoom: 0.05, maxZoom: 40, dblClickZoomEnabled: false,
+                           onPan: () => S.touched = true, onZoom: () => S.touched = true });
+  if (view) { S.pz.zoom(view.zoom); S.pz.pan(view.pan); }
+  else { S.touched = false; focusNewest(); }
+  svg.addEventListener("click", onClick);
+  const what = d.mode === "focus"
+    ? `${d.classes} of ${d.total_classes} classes (recent ${S.recent})`
+    : `${d.classes} classes`;
+  status(`${where} · ${what} · ${d.render_ms} ms`, "live");
+  if (d.latest_commit && reason === "revision") toast("committed: " + (d.latest_commit.text || d.latest_commit.proposal_id));
+}
+
+function teardown() {
+  if (S.pz) { try { S.pz.destroy(); } catch {} S.pz = null; }
+  const old = $("uml"); if (old) old.remove();
+}
+
+function nodeFor(svg, f) {
+  if (f.node) { const g = svg.querySelector("g#" + CSS.escape(f.node)); if (g) return g; }
+  if (S.source && S.source.nodes) {
+    for (const [nid, iri] of Object.entries(S.source.nodes)) if (iri === f.iri) return svg.querySelector("g#" + nid);
+  }
+  return null;
+}
+
+function highlight(svg) {
+  const newest = Math.max(-Infinity, ...S.focus.map(f => f.revision ?? -Infinity));
+  for (const f of S.focus) {
+    const g = nodeFor(svg, f); if (!g) continue;
+    g.classList.add("live-hit", f.revision === newest ? "live-new" : "live-recent");
+  }
+}
+
+function focusNewest() {
+  // With a big drawing, zoom towards the newest commit's classes.
+  const svg = $("uml"); if (!svg || !S.pz) return;
+  const hits = [...svg.querySelectorAll("g.node.live-new")];
+  if (!hits.length || svg.querySelectorAll("g.node").length < 60) return;
+  centreOn(hits[0], 1.6);
+}
+
+function centreOn(g, zoom) {
+  const svg = $("uml"); if (!svg || !S.pz || !g) return;
+  const vp = svg.querySelector(".svg-pan-zoom_viewport");
+  const b = g.getBBox();
+  const sizes = S.pz.getSizes();
+  if (zoom) S.pz.zoom(zoom);
+  const z = S.pz.getSizes().realZoom;
+  // getBBox is in the viewport's user space; the node's own transform is
+  // already applied by Graphviz's coordinates.
+  const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+  S.pz.pan({ x: sizes.width / 2 - cx * z, y: sizes.height / 2 - cy * z });
+  S.touched = true;
+}
+
+// ---------------- selection ----------------
+function onClick(ev) {
+  const g = ev.target.closest("g.node"); if (!g) return;
+  select(g);
+}
+function select(g) {
+  const svg = $("uml");
+  svg.querySelectorAll("g.live-sel").forEach(x => x.classList.remove("live-sel"));
+  g.classList.add("live-sel");
+  const iri = S.source?.nodes?.[g.id] || g.querySelector("a")?.getAttribute("xlink:title") || "";
+  const ent = S.source?.classes?.[iri];
+  const f = S.focus.find(x => x.iri === iri);
+  let html = `<div><b>${esc(ent?.label || localName(iri))}</b></div><div class="muted" style="font:11px var(--font);word-break:break-all">${esc(iri)}</div>`;
+  if (f) html += `<div style="margin-top:4px;color:var(--recent)">touched in r${f.revision}</div>`;
+  if (ent?.ttl) html += `<pre>${esc(ent.ttl)}</pre>`;
+  else html += `<div class="muted" style="margin-top:6px">No OWL excerpt for this node.</div>`;
+  $("detail").innerHTML = html;
+}
+
+// ---------------- commits list ----------------
+function addCommits(list) {
+  for (const c of list || []) {
+    if (S.commits.some(x => x.revision === c.revision)) continue;
+    S.commits.unshift(c);
+  }
+  S.commits = S.commits.slice(0, 60);
+  renderCommits();
+}
+function renderCommits() {
+  if (!S.commits.length) return;
+  $("commits").innerHTML = S.commits.map((c, i) => `
+    <div class="commit${i === 0 ? " newest" : ""}">
+      <div class="rev">r${c.revision} · ${new Date(c.at * 1000).toLocaleTimeString()}</div>
+      <div class="txt">${esc(c.text || c.proposal_id || "")}</div>
+      <div>${(c.frags || []).filter(fr => !/^(BFO|RO)_\d+$/.test(fr)).map(fr => `<span class="chip" data-frag="${esc(fr)}">${esc(fr)}</span>`).join("")}</div>
+    </div>`).join("");
+}
+$("commits").addEventListener("click", ev => {
+  const chip = ev.target.closest(".chip"); if (!chip) return;
+  const svg = $("uml"); if (!svg) return;
+  const frag = chip.dataset.frag;
+  let g = null;
+  if (S.source?.nodes) for (const [nid, iri] of Object.entries(S.source.nodes)) if (localName(iri) === frag) { g = svg.querySelector("g#" + nid); break; }
+  if (!g) { toast(`${frag} is not in this drawing (try more commits or hops)`); return; }
+  centreOn(g, Math.max(S.pz.getZoom(), 1.4)); select(g);
+});
+
+// ---------------- stream ----------------
+function connect() {
+  if (S.es) S.es.close();
+  const p = new URLSearchParams(); if (S.ontology) p.set("ontology", S.ontology);
+  const es = new EventSource(API + "/graph/uml/stream?" + p);
+  S.es = es;
+  es.addEventListener("ontology", ev => {
+    const d = JSON.parse(ev.data);
+    if (S.current && S.current !== d.ontology) { S.commits = []; $("commits").innerHTML = ""; }
+    S.wanted = d.revision; draw("ontology");
+  });
+  es.addEventListener("revision", ev => {
+    const d = JSON.parse(ev.data);
+    S.wanted = d.revision; addCommits(d.commits); draw("revision");
+  });
+  es.addEventListener("gone", () => status("that ontology no longer exists", "err"));
+  es.onerror = () => status("stream interrupted, reconnecting…", "err");
+}
+
+// ---------------- controls ----------------
+function settingsChanged() {
+  S.mode = $("mode").value; S.recent = +$("recent").value || 15; S.hops = +$("hops").value;
+  const u = new URL(location.href);
+  for (const [k, v] of Object.entries({ mode: S.mode, recent: S.recent, hops: S.hops, ontology: S.ontology }))
+    v ? u.searchParams.set(k, v) : u.searchParams.delete(k);
+  history.replaceState(null, "", u);
+  draw("settings");
+}
+$("mode").onchange = settingsChanged;
+$("recent").onchange = settingsChanged;
+$("hops").onchange = settingsChanged;
+$("onto").onchange = () => { S.ontology = $("onto").value; S.commits = []; $("commits").innerHTML = ""; settingsChanged(); connect(); };
+$("pause").onclick = () => {
+  S.paused = !S.paused;
+  $("pause").classList.toggle("on", S.paused);
+  $("pause").textContent = S.paused ? "Resume" : "Pause";
+  if (!S.paused) draw("resume"); else status(`paused at r${S.revision ?? "-"}`, "");
+};
+$("refit").onclick = () => { if (S.pz) { S.pz.resize(); S.pz.fit(); S.pz.center(); S.touched = false; } };
+$("zin").onclick = () => S.pz && S.pz.zoomIn();
+$("zout").onclick = () => S.pz && S.pz.zoomOut();
+$("side").onclick = () => { $("main").classList.toggle("noside"); setTimeout(() => S.pz && S.pz.resize(), 50); };
+$("download").onclick = () => {
+  if (!S.svgText) return;
+  const blob = new Blob([S.svgText], { type: "image/svg+xml" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${S.current || "ontology"}-r${S.revision}.svg`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+window.addEventListener("resize", () => S.pz && S.pz.resize());
+
+// svg-pan-zoom is vendored with the app (client/vendor), reachable as
+// <API>/static/vendor/... under both deployments.
+const pzScript = document.createElement("script");
+pzScript.src = API + "/static/vendor/svg-pan-zoom.min.js";
+pzScript.onload = () => { loadOntologies(); connect(); };
+pzScript.onerror = () => status("could not load svg-pan-zoom", "err");
+document.head.appendChild(pzScript);
+</script>
+</body>
+</html>
