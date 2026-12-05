@@ -1,0 +1,8 @@
+[Unit]
+Description=bfo-agent watchdog: restart the app if /health stops answering
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash %h/bfo-agent/deploy/watchdog.sh
+# A restart waits up to 30s for /health; leave room for that plus the check.
+TimeoutStartSec=120
