@@ -7,7 +7,8 @@
 # It deliberately NEVER touches ontology/, sessions/, jobs/, .env data values,
 # or the venv contents beyond pip install, so live data is preserved.
 #
-# Restarting the service needs sudo and is a SEPARATE step: hetzner_restart.sudo.sh
+# Restarting is a SEPARATE step (no sudo; the service is a systemd --user unit):
+#   bash ~/bfo-agent/deploy/hetzner_restart.sh
 set -euo pipefail
 
 APP=/home/drkoepsell/bfo-agent
@@ -23,13 +24,15 @@ echo "== bfo-agent coherence-gate deploy =="
 BACKUP="$HOME/bfo-agent-codebackup-$TS"
 echo "-- backing up current code to $BACKUP"
 mkdir -p "$BACKUP"
-for p in app chainlab evaluation scripts requirements.txt; do
+for p in app chainlab evaluation scripts vendor client requirements.txt; do
   [ -e "$APP/$p" ] && cp -a "$APP/$p" "$BACKUP/" || true
 done
 
 # 2. Copy code-only paths from staging into the live app dir.
+#    vendor/ holds owl2uml (live UML view); client/ is served as static files
+#    by Caddy straight from $APP/client, so it must be copied too.
 echo "-- applying new code"
-for p in app chainlab evaluation scripts tests deploy requirements.txt; do
+for p in app chainlab evaluation scripts tests deploy vendor client requirements.txt; do
   [ -e "$STAGE/$p" ] && cp -a "$STAGE/$p" "$APP/" || true
 done
 
@@ -105,6 +108,6 @@ else
 fi
 
 echo
-echo "== code deployed. NOT yet live: restart the service with sudo =="
-echo "   sudo bash $APP/deploy/hetzner_restart.sudo.sh"
+echo "== code deployed. NOT yet live: restart the service =="
+echo "   bash $APP/deploy/hetzner_restart.sh"
 echo "   (rollback code with: cp -a $BACKUP/* $APP/ && restart)"

@@ -5,7 +5,13 @@ from pathlib import Path
 import requests
 
 BFO_URL = "http://purl.obolibrary.org/obo/bfo/2020/bfo.owl"
-BFO_FALLBACK_URL = "https://raw.githubusercontent.com/BFO-ontology/BFO-2020/master/src/owl/bfo.owl"
+# The PURL redirects here. Pinned to the release tag because the repo's master
+# branch reorganized its files (the old master/src/owl/bfo.owl path is a 404).
+BFO_FALLBACK_URL = (
+    "https://raw.githubusercontent.com/BFO-ontology/BFO-2020/release-2024-01-29/"
+    "src/owl/profiles/temporal%20extensions/temporalized%20relations/owl/"
+    "bfo-temporalized-relations.owl"
+)
 
 OUT = Path(__file__).resolve().parent.parent / "ontology" / "bfo.owl"
 
