@@ -162,6 +162,18 @@ SCAFFOLD_UPPER_FILLERS = os.getenv("SCAFFOLD_UPPER_FILLERS", "0").lower() in ("1
 # ----- Content quality (SPEC-bfo-agent-quality.md Workstream D) -----
 # PC-14 (QS-D1): new classes need a definition or definition_status.
 QS_REQUIRE_DEFINITIONS = os.getenv("QS_REQUIRE_DEFINITIONS", "true").lower() == "true"
+# PC-19 / PC-20 (app/quantities.py): a bounded quantity in the source span must
+# reach the ontology as a datatype restriction, and a "X means ..." span must
+# produce a defined (equivalence) class. Any genre.
+QS_REQUIRE_QUANTITIES = os.getenv("QS_REQUIRE_QUANTITIES", "true").lower() == "true"
+QS_REQUIRE_DEFINED_CLASSES = os.getenv("QS_REQUIRE_DEFINED_CLASSES", "true").lower() == "true"
+# PC-21 (SPEC-extraction-precision 4.2): a definition must be credited to a
+# passage that names the term. Violation in curated mode, finding in faithful.
+QS_REQUIRE_ATTRIBUTION = os.getenv("QS_REQUIRE_ATTRIBUTION", "true").lower() == "true"
+# 4.1: show the proposer the quantities parsed from the claim's source text.
+PROPOSER_STATED_QUANTITIES = os.getenv("PROPOSER_STATED_QUANTITIES", "true").lower() == "true"
+# 4.6: mint a violation class for bounds that constrain conduct.
+QS_MINT_VIOLATION_CLASSES = os.getenv("QS_MINT_VIOLATION_CLASSES", "true").lower() == "true"
 # QS-D3: reuse candidates offered to the proposer per new label.
 REUSE_TOP_K = int(os.getenv("REUSE_TOP_K", "5"))
 

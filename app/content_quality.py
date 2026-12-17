@@ -154,6 +154,15 @@ def annotate_new_class(world_or_graph, iri: str, entity, delta=None,
         put(rv.IAO_DEFINITION, Literal(definition, lang="en"))
     elif status:
         put(rv.bfoagent("definitionStatus"), Literal(status))
+        if status == "absent-in-source":
+            # SPEC-extraction-precision 4.3: the source uses this term in a
+            # condition or criterion but never defines it.
+            src = ((getattr(entity, "source_act", None) or "").strip()
+                   or (getattr(entity, "source_locator", None) or "").strip() or "source")
+            put(rv.bfoagent("undefinedInSource"), Literal(src))
+    tier = (getattr(entity, "evidence_tier", None) or "").strip()
+    if tier and definition:
+        put(rv.bfoagent("evidenceTier"), Literal(tier))
     if span:
         put(rv.bfoagent("sourceSpan"), Literal(span))
     if distinct:

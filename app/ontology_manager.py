@@ -253,6 +253,9 @@ class AppliedDelta:
     retracted: list[tuple[str, str]] = field(default_factory=list)
     # (subject, annotation predicate, text) literals written by QS-A6.
     literal_triples: list[tuple[str, str, str]] = field(default_factory=list)
+    # (class_full_iri, class expression) appended to equivalent_to by a
+    # defined (necessary-and-sufficient) entity.
+    equivalent_added: list[tuple[str, object]] = field(default_factory=list)
 
 
 _OBO_ID = _re.compile(r"^(?:BFO|RO|IAO|OBI)_\d+$")
@@ -1116,6 +1119,18 @@ class OntologyManager:
                 except Exception as e:
                     warnings.append(f"Relation {rel.s} {rel.p} {rel.o} failed: {e}")
 
+            # Measured bounds and necessary-and-sufficient definitions
+            # (app/quantities.py), after relations so a definition can
+            # gather the restrictions this proposal put on its class.
+            for ent in proposal.entities:
+                if ent.kind != "class" or not (getattr(ent, "quantity_constraints", None)
+                                               or getattr(ent, "defined", False)):
+                    continue
+                try:
+                    warnings += self._add_bounds_and_definition(ent, proposal, delta)
+                except Exception as e:
+                    warnings.append(f"Bounds/definition for '{ent.label}' failed: {e}")
+
             # QS-D5 [ENTAILMENT-PRESERVING]: drop asserted parents already
             # entailed by another asserted parent; delta.retracted lets
             # rollback restore them.
@@ -1134,6 +1149,167 @@ class OntologyManager:
                         pass
 
         return warnings
+
+    # ------------------------------------------------ measured bounds
+    def _datatype_property_for(self, unit: str, delta: Optional[AppliedDelta]):
+        """The working-namespace functional datatype property carrying values
+        in ``unit`` (created on first use, range xsd:decimal)."""
+        from owlready2 import DataProperty, FunctionalProperty
+        from . import quantities as Q
+        canon = Q._unit_for(unit) or unit
+        local, label = Q.unit_property(canon)
+        prop = self.world[WORKING_IRI + "#" + local]
+        if prop is None:
+            with self._mint_ns:
+                prop = types.new_class(local, (DataProperty, FunctionalProperty))
+            prop.range = [float]
+            prop.label = [label]
+            if delta is not None:
+                delta.new_entities.append(prop.iri)
+        return prop
+
+    def _quality_class_for(self, qc, delta: Optional[AppliedDelta]):
+        """Reuse the quality class the constraint names (by IRI, then by
+        label in the working ontology); otherwise mint it under its BFO class."""
+        if qc.quality_iri:
+            ent = self._live_entity(_resolve_iri(qc.quality_iri, WORKING_IRI, strict=True))
+            if ent is not None:
+                return ent
+        want = " ".join(qc.quality.lower().split())
+        for c in self.working.classes():
+            if any(" ".join(str(l).lower().split()) == want for l in c.label):
+                return c
+        parent = self._live_entity(_resolve_iri(qc.quality_bfo or "BFO_0000019", WORKING_IRI, strict=True))
+        if parent is None:
+            raise ValueError(f"BFO class {qc.quality_bfo!r} not loaded")
+        local = "".join(w[:1].upper() + w[1:] for w in _re.split(r"[^A-Za-z0-9]+", qc.quality) if w) or "Quality"
+        if self.world[WORKING_IRI + "#" + local] is not None:
+            local += "Quality"
+        with self._mint_ns:
+            cls = types.new_class(local, (parent,))
+        cls.label = [qc.quality]
+        if delta is not None:
+            delta.new_entities.append(cls.iri)
+        return cls
+
+    def _bound_expression(self, qc, delta: Optional[AppliedDelta], facets: Optional[dict] = None):
+        from owlready2 import ConstrainedDatatype, Thing
+        from . import quantities as Q
+        facets = facets or {"lt": {"max_exclusive": qc.value}, "le": {"max_inclusive": qc.value},
+                  "gt": {"min_exclusive": qc.value}, "ge": {"min_inclusive": qc.value},
+                  "eq": {"min_inclusive": qc.value, "max_inclusive": qc.value},
+                  "range": {"min_inclusive": qc.value,
+                            "max_inclusive": qc.value_high if qc.value_high is not None else qc.value}}[qc.comparator]
+        prop = self._datatype_property_for(qc.unit, delta)
+        quality = self._quality_class_for(qc, delta)
+        bearer_of = self.world[BFO_OBO_PREFIX + "BFO_0000196"] or self.world[BFO_OBO_PREFIX + "RO_0000053"]
+        if bearer_of is None:
+            raise ValueError("bearer of (BFO_0000196) is not loaded")
+        inner = bearer_of.some(quality & prop.some(ConstrainedDatatype(float, **{k: float(v) for k, v in facets.items()})))
+        if qc.path == "participant":
+            has_part = self.world[BFO_OBO_PREFIX + "BFO_0000057"]
+            if has_part is None:
+                raise ValueError("has participant (BFO_0000057) is not loaded")
+            filler = self._live_entity(_resolve_iri(qc.participant, WORKING_IRI, strict=True)) \
+                if qc.participant else Thing
+            if filler is None:
+                raise ValueError(f"participant class {qc.participant!r} not found")
+            return has_part.some(filler & inner)
+        return inner
+
+    _BREACH = {"lt": [{"min_inclusive": "v"}], "le": [{"min_exclusive": "v"}],
+               "gt": [{"max_inclusive": "v"}], "ge": [{"max_exclusive": "v"}],
+               "eq": [{"max_exclusive": "v"}, {"min_exclusive": "v"}],
+               "range": [{"max_exclusive": "v"}, {"min_exclusive": "hi"}]}
+    _CMP_TEXT = {"lt": "<", "le": "<=", "gt": ">", "ge": ">=", "eq": "=", "range": "within"}
+
+    def _add_violation_class(self, cls, qc, delta: Optional[AppliedDelta]) -> list[str]:
+        """SPEC-extraction-precision 4.6: a bound on conduct ("may not exceed
+        87 knots") also yields the class of its breaches -- an occurrent of
+        the same genus whose participant (or which itself) bears the quality
+        outside the bound -- defined by equivalence, so a reasoner classifies
+        a recorded breach into it. Dosing limits, tolerances and deadlines
+        alike."""
+        from owlready2 import And, Or, ThingClass
+        from . import quantities as Q
+        hi = qc.value_high if qc.value_high is not None else qc.value
+        alts = [self._bound_expression(qc, delta, {k: (qc.value if v == "v" else hi)
+                                                   for k, v in f.items()})
+                for f in self._BREACH[qc.comparator]]
+        breach = alts[0] if len(alts) == 1 else Or(alts)
+        genus = [p for p in cls.is_a if isinstance(p, ThingClass)] or [cls]
+        local = f"{cls.name}_{_re.sub(r'[^A-Za-z0-9]+', '', qc.quality.title())}Violation"
+        if self.world[WORKING_IRI + "#" + local] is not None:
+            return []
+        with self._mint_ns:
+            v = types.new_class(local, tuple(genus))
+        bound = (f"{self._CMP_TEXT[qc.comparator]} {qc.value:g}"
+                 + (f" to {qc.value_high:g}" if qc.value_high is not None else ""))
+        unit = Q.plural(Q._unit_for(qc.unit) or qc.unit)
+        v.label = [f"{cls.label[0] if cls.label else cls.name} violating {qc.quality} limit"]
+        v.comment = [f"Breach of the limit '{qc.quality} {bound} {unit}' on "
+                     f"{cls.label[0] if cls.label else cls.name}: the bound is not met."]
+        members = list(genus) + [breach]
+        expr = And(members) if len(members) > 1 else members[0]
+        with self.working:
+            v.equivalent_to.append(expr)
+        if delta is not None:
+            delta.new_entities.append(v.iri)
+            delta.equivalent_added.append((v.iri, expr))
+        return []
+
+    def _add_bounds_and_definition(self, ent, proposal, delta: Optional[AppliedDelta]) -> list[str]:
+        """Write ``ent``'s measured bounds as restrictions and, when the
+        source defines the class (``ent.defined``), an equivalence of its
+        named parents and this proposal's restrictions on it."""
+        from owlready2 import And, ThingClass
+        warns: list[str] = []
+        iri = _resolve_iri(ent.iri_suggestion, WORKING_IRI, strict=True)
+        cls = self._resolve_entity(iri, _local_name(iri))
+        if cls is None or not isinstance(cls, ThingClass):
+            return [f"'{ent.label}': class not found for bounds/definition"]
+        if "obolibrary.org/obo/" in cls.iri:
+            return [f"'{ent.label}': refusing to constrain a kernel class"]
+        added = []
+        for qc in ent.quantity_constraints:
+            expr = self._bound_expression(qc, delta)
+            with self.working:
+                cls.is_a.append(expr)
+            added.append(qc)
+            if delta is not None:
+                delta.is_a_added.append((cls.iri, expr))
+        if added and config.QS_MINT_VIOLATION_CLASSES:
+            for qc in added:
+                if qc.path == "participant" or getattr(qc, "constrains", "kind") == "conduct":
+                    try:
+                        warns += self._add_violation_class(cls, qc, delta)
+                    except Exception as e:
+                        warns.append(f"'{ent.label}': violation class for {qc.quality} failed: {e}")
+        if getattr(ent, "defined", False):
+            # owlready2 constructs belong to one owner, so the equivalence is
+            # built from fresh copies, never from the objects in is_a.
+            from owlready2 import Restriction, SOME, ONLY, VALUE
+            named = [p for p in cls.is_a if isinstance(p, ThingClass)]
+            parts = [self._bound_expression(qc, None) for qc in added]
+            subj = {ent.iri_suggestion, iri}
+            props = {_resolve_iri(r.p, WORKING_IRI) for r in proposal.relations
+                     if r.s in subj and "subClassOf" not in (r.p or "") and "type" not in (r.p or "")}
+            for m in list(cls.is_a):
+                if isinstance(m, Restriction) and getattr(m.property, "iri", None) in props \
+                        and m.type in (SOME, ONLY, VALUE):
+                    parts.append({SOME: m.property.some, ONLY: m.property.only,
+                                  VALUE: m.property.value}[m.type](m.value))
+            if not parts:
+                warns.append(f"'{ent.label}': marked defined but has no differentia in this proposal; "
+                             f"left as necessary conditions only")
+            else:
+                members = named + parts
+                expr = And(members) if len(members) > 1 else members[0]
+                with self.working:
+                    cls.equivalent_to.append(expr)
+                if delta is not None:
+                    delta.equivalent_added.append((cls.iri, expr))
+        return warns
 
     def _resolve_entity(self, iri: str, local: str):
         """Resolve an existing entity by full IRI, then by local name over the
@@ -1684,6 +1860,15 @@ class OntologyManager:
                 except Exception:
                     log.warning("rollback: could not remove is_a %r from %s",
                                 obj, iri, exc_info=True)
+
+            # 2b. Equivalences added by defined entities.
+            for iri, expr in getattr(delta, "equivalent_added", []):
+                try:
+                    ent = self._resolve_entity(iri, _local_name(iri))
+                    if ent is not None and expr in ent.equivalent_to:
+                        ent.equivalent_to.remove(expr)
+                except Exception:
+                    log.warning("rollback: could not remove equivalence on %s", iri, exc_info=True)
 
             # 3. Labels appended to / dropped from pre-existing entities.
             for iri, lbl in delta.label_added:

@@ -1,0 +1,1177 @@
+@prefix : <https://w3id.org/lof/p107/> .
+@prefix p107: <https://w3id.org/lof/p107/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix lof: <https://w3id.org/lof/> .
+
+<https://w3id.org/lof/p107.owl> a owl:Ontology ;
+  owl:versionIRI <https://w3id.org/lof/p107/releases/0.1.1/p107.owl> ;
+  owl:versionInfo "0.1.1" ;
+  owl:imports <https://w3id.org/lof/odp-004.owl> ;
+  dcterms:title "Small Unmanned Aircraft Systems (14 CFR Part 107): a BFO and LOF domain ontology"@en ;
+  dcterms:creator "David R. Koepsell" ;
+  dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+  dcterms:description """Domain ontology of drone operations under 14 CFR Part 107, grounded in Basic Formal Ontology (ISO/IEC 21838-2) and built on the Legal Ontologies Foundry patterns ODP-001 to ODP-004 (acts, content, roles, positions, Minimum Legal Chain). Regulatory text as shown on eCFR on 16 December 2026. Draft: not reviewed by the LOF coordinators."""@en ;
+  rdfs:comment """Modeling conventions. (1) Regulatory definitions in 107.3 become class definitions; the regulation's own wording is cited in dcterms:source. (2) Measured magnitudes are recorded on the quality or disposition that bears them through unit-specific functional data properties (a pragmatic shortcut; a measurement-ICE treatment, as in CCO, can replace it). (3) Duties are classes of LOF legal positions grounded in named Part 107 provisions, which are individuals of lof legal norm. (4) Where the regulation sets a numeric limit, the limit is stated twice: as a datatype restriction on a defined class, and as the content of the corresponding duty."""@en .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en .
+obo:IAO_0000116 a owl:AnnotationProperty ; rdfs:label "editor note"@en .
+obo:IAO_0000136 a owl:ObjectProperty ; rdfs:label "is about"@en .
+
+
+#################### Properties ####################
+
+:P107_0002001 a owl:ObjectProperty ;
+  rdfs:label "passes over"@en ;
+  obo:IAO_0000115 "A relation between a flight operation and a material entity that, at some time during the operation, is located on the surface beneath the unmanned aircraft's flight path."@en ;
+  dcterms:source "14 CFR 107.39" ;
+  rdfs:domain obo:BFO_0000015 ;
+  rdfs:range obo:BFO_0000040 .
+
+:P107_0002002 a owl:ObjectProperty ;
+  rdfs:label "conducted from"@en ;
+  obo:IAO_0000115 "A relation between a flight operation and a material entity on or in which the person manipulating the controls is located during the operation."@en ;
+  dcterms:source "14 CFR 107.25" ;
+  rdfs:domain obo:BFO_0000015 ;
+  rdfs:range obo:BFO_0000040 .
+
+:P107_0002003 a owl:ObjectProperty ;
+  rdfs:label "occurs within site"@en ;
+  obo:IAO_0000115 "A relation between a flight operation and a site in which the unmanned aircraft is located during some part of the operation. Specializes BFO occurs in."@en ;
+  dcterms:source "14 CFR 107.41, 107.45" ;
+  rdfs:domain obo:BFO_0000015 ;
+  rdfs:range obo:BFO_0000029 ;
+  rdfs:subPropertyOf obo:BFO_0000066 .
+
+:P107_0002004 a owl:ObjectProperty ;
+  rdfs:label "occurs during"@en ;
+  obo:IAO_0000115 "A relation between a flight operation and a temporal region within which some part of the operation takes place."@en ;
+  dcterms:source "14 CFR 107.29" ;
+  rdfs:domain obo:BFO_0000015 ;
+  rdfs:range obo:BFO_0000008 .
+
+:P107_0002005 a owl:ObjectProperty ;
+  rdfs:label "operated in"@en ;
+  obo:IAO_0000115 "A relation between an unmanned aircraft and a flight operation in which it is the aircraft flown. Subproperty of BFO participates in."@en ;
+  rdfs:domain obo:BFO_0000040 ;
+  rdfs:range obo:BFO_0000015 ;
+  rdfs:subPropertyOf obo:BFO_0000056 .
+
+:P107_0002006 a owl:ObjectProperty ;
+  rdfs:label "listed on"@en ;
+  obo:IAO_0000115 "A relation between a small unmanned aircraft and a declaration of compliance that identifies the aircraft's make and model as conforming to an operating category."@en ;
+  dcterms:source "14 CFR 107.115, 107.125" ;
+  rdfs:domain obo:BFO_0000040 .
+
+:P107_0002007 a owl:ObjectProperty ;
+  rdfs:label "has airworthiness certificate"@en ;
+  obo:IAO_0000115 "A relation between an aircraft and legal content, issued under 14 CFR part 21, certifying its airworthiness."@en ;
+  dcterms:source "14 CFR 107.140" ;
+  rdfs:domain obo:BFO_0000040 .
+
+:P107_0002008 a owl:ObjectProperty ;
+  rdfs:label "authorizes"@en ;
+  obo:IAO_0000115 "A relation between legal content issued to a person and a kind of operation it permits that person to conduct, recorded on the operation that it permits."@en ;
+  dcterms:source "14 CFR 107.41, 107.200" ;
+  rdfs:range obo:BFO_0000015 .
+
+:P107_0002009 a owl:ObjectProperty ;
+  rdfs:label "authorized by"@en ;
+  obo:IAO_0000115 "Inverse of authorizes: a relation between a flight operation and legal content that permits it."@en ;
+  rdfs:domain obo:BFO_0000015 ;
+  owl:inverseOf :P107_0002008 .
+
+:P107_0002010 a owl:ObjectProperty ;
+  rdfs:label "waives"@en ;
+  obo:IAO_0000115 "A relation between a certificate of waiver and a Part 107 provision whose requirements it relieves for the operations it authorizes."@en ;
+  dcterms:source "14 CFR 107.200, 107.205" .
+
+:P107_0003001 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "has value in pounds"@en ;
+  obo:IAO_0000115 "A relation between a quality and its magnitude expressed in pounds (avoirdupois)."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: pound (lb)."@en .
+
+:P107_0003002 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "has value in foot-pounds"@en ;
+  obo:IAO_0000115 "A relation between a disposition to transfer kinetic energy and the energy it would transfer, in foot-pounds."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: foot-pound (ft-lb)."@en .
+
+:P107_0003003 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "has value in knots"@en ;
+  obo:IAO_0000115 "A relation between a speed quality and its magnitude in knots."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: knot (kt)."@en .
+
+:P107_0003004 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "has value in feet"@en ;
+  obo:IAO_0000115 "A relation between a distance or altitude quality and its magnitude in feet."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: foot (ft)."@en .
+
+:P107_0003005 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "has value in statute miles"@en ;
+  obo:IAO_0000115 "A relation between a visibility or range quality or disposition and its magnitude in statute miles."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: statute mile (sm)."@en .
+
+:P107_0002011 a owl:ObjectProperty ;
+  rdfs:label "results in injury"@en ;
+  obo:IAO_0000115 "A relation between a process and a bodily injury that it brings about."@en ;
+  rdfs:domain obo:BFO_0000015 .
+
+:P107_0003006 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "has AIS severity level"@en ;
+  obo:IAO_0000115 "A relation between a bodily injury and its severity coded on the Abbreviated Injury Scale (1 minor to 6 maximal)."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: AIS level."@en .
+
+:P107_0003007 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "requires hospitalization hours"@en ;
+  obo:IAO_0000115 "A relation between a bodily injury and the hours of hospitalization it requires."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: hour."@en .
+
+:P107_0003008 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "has value in US dollars"@en ;
+  obo:IAO_0000115 "A relation between a quality of damage and the repair cost or fair market value it amounts to, in US dollars."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: US dollar."@en .
+
+:P107_0003009 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "has value in calendar days"@en ;
+  obo:IAO_0000115 "A relation between a time period and its length in calendar days."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: calendar day."@en .
+
+:P107_0003010 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "has value in calendar months"@en ;
+  obo:IAO_0000115 "A relation between a time period and its length in calendar months."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: calendar month."@en .
+
+:P107_0003011 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "has value in years"@en ;
+  obo:IAO_0000115 "A relation between an age quality and its magnitude in years."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: year."@en .
+
+:P107_0003012 a owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:label "has value in minutes"@en ;
+  obo:IAO_0000115 "A relation between a temporal interval and its duration in minutes."@en ;
+  rdfs:range xsd:decimal ;
+  obo:IAO_0000116 "Unit: minute."@en .
+
+
+#################### Classes ####################
+
+## ---- Material entities ----
+
+:P107_0001001 a owl:Class ;
+  rdfs:label "aircraft"@en ;
+  obo:IAO_0000115 "An object that is a device used or intended to be used for flight in the air."@en ;
+  dcterms:source "14 CFR 1.1 (aircraft)" ;
+  rdfs:subClassOf obo:BFO_0000030 .
+
+:P107_0001002 a owl:Class ;
+  rdfs:label "unmanned aircraft"@en ;
+  obo:IAO_0000115 "An aircraft operated without the possibility of direct human intervention from within or on the aircraft."@en ;
+  dcterms:source "14 CFR 107.3; 49 U.S.C. 44801(11)" ;
+  skos:altLabel "drone"@en ;
+  rdfs:subClassOf :P107_0001001 .
+
+:P107_0001003 a owl:Class ;
+  rdfs:label "takeoff weight"@en ;
+  obo:IAO_0000115 "A quality of an aircraft that is its weight at the start of takeoff, including everything on board or otherwise attached to it."@en ;
+  dcterms:source "14 CFR 107.3 (small unmanned aircraft)" ;
+  rdfs:subClassOf obo:BFO_0000019 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ; owl:someValuesFrom :P107_0001001 ] .
+
+:P107_0001004 a owl:Class ;
+  rdfs:label "small unmanned aircraft"@en ;
+  obo:IAO_0000115 "An unmanned aircraft weighing less than 55 pounds on takeoff, including everything that is on board or otherwise attached to the aircraft."@en ;
+  dcterms:source "14 CFR 107.3" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001002 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001003 [ a owl:Restriction ; owl:onProperty :P107_0003001 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:maxExclusive "55"^^xsd:decimal ] ) ] ] ) ] ] ) ] .
+
+:P107_0001005 a owl:Class ;
+  rdfs:label "control station"@en ;
+  obo:IAO_0000115 "An object from which a person manipulates the flight controls of an unmanned aircraft, such as a handheld controller, laptop, or ground station."@en ;
+  dcterms:source "14 CFR 107.3 (small UAS: components that control the aircraft)" ;
+  rdfs:subClassOf obo:BFO_0000030 .
+
+:P107_0001006 a owl:Class ;
+  rdfs:label "command and control link equipment"@en ;
+  obo:IAO_0000115 "An object, such as a transmitter, receiver, or antenna, that bears the function of conveying control signals between a control station and an unmanned aircraft."@en ;
+  dcterms:source "14 CFR 107.3 (small UAS: communication links)" ;
+  rdfs:subClassOf obo:BFO_0000030 .
+
+:P107_0001007 a owl:Class ;
+  rdfs:label "small unmanned aircraft system"@en ;
+  obo:IAO_0000115 "An object aggregate consisting of a small unmanned aircraft and its associated elements, including communication links and the components that control the aircraft, that are required for its safe and efficient operation in the national airspace system."@en ;
+  dcterms:source "14 CFR 107.3" ;
+  skos:altLabel "small UAS"@en ;
+  rdfs:subClassOf obo:BFO_0000027 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000178 ; owl:someValuesFrom :P107_0001004 ] ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000178 ; owl:someValuesFrom :P107_0001005 ] .
+
+:P107_0001008 a owl:Class ;
+  rdfs:label "exposed rotating part"@en ;
+  obo:IAO_0000115 "A fiat object part of an unmanned aircraft that rotates in flight, such as a propeller, and that is not guarded so as to prevent contact with a human being."@en ;
+  dcterms:source "14 CFR 107.110, 107.120(a)(2)" ;
+  rdfs:subClassOf obo:BFO_0000024 .
+
+:P107_0001009 a owl:Class ;
+  rdfs:label "anti-collision lighting"@en ;
+  obo:IAO_0000115 "An object attached to a small unmanned aircraft that bears the function of making the aircraft visible to other aircraft by emitting light."@en ;
+  dcterms:source "14 CFR 107.29" ;
+  rdfs:subClassOf obo:BFO_0000030 .
+
+:P107_0001010 a owl:Class ;
+  rdfs:label "operating category label"@en ;
+  obo:IAO_0000115 "A legal document affixed to a small unmanned aircraft that carries the content identifying the operating category for which the aircraft is eligible."@en ;
+  dcterms:source "14 CFR 107.120(b)(1), 107.135" ;
+  rdfs:subClassOf lof:ODP001_0001002 .
+
+:P107_0001011 a owl:Class ;
+  rdfs:label "remote pilot certificate document"@en ;
+  obo:IAO_0000115 "A legal document, physical or electronic, that carries the content of a remote pilot certificate with a small UAS rating."@en ;
+  dcterms:source "14 CFR 107.7(a)" ;
+  rdfs:subClassOf lof:ODP001_0001002 .
+
+:P107_0001012 a owl:Class ;
+  rdfs:label "human being"@en ;
+  obo:IAO_0000115 "An object that is a member of the species Homo sapiens."@en ;
+  obo:IAO_0000116 "Placeholder for alignment with CCO Person or NCBITaxon_9606."@en ;
+  rdfs:subClassOf obo:BFO_0000030 .
+
+:P107_0001013 a owl:Class ;
+  rdfs:label "organization"@en ;
+  obo:IAO_0000115 "An object aggregate of human beings bearing roles specified by some legal content or charter."@en ;
+  obo:IAO_0000116 "Placeholder for alignment with CCO Organization, as in the LOF to CCO bridge."@en ;
+  rdfs:subClassOf obo:BFO_0000027 .
+
+:P107_0001014 a owl:Class ;
+  rdfs:label "open-air assembly"@en ;
+  obo:IAO_0000115 "An object aggregate of human beings gathered in the open, not under a covered structure, in such density that they cannot readily disperse."@en ;
+  dcterms:source "14 CFR 107.110, 107.115(b), 107.125(b); FAA preamble 86 FR 4314" ;
+  rdfs:subClassOf obo:BFO_0000027 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000115 ; owl:someValuesFrom :P107_0001012 ] .
+
+:P107_0001015 a owl:Class ;
+  rdfs:label "vehicle"@en ;
+  obo:IAO_0000115 "An object designed to transport persons or property over land or water."@en ;
+  dcterms:source "14 CFR 107.25, 107.145" ;
+  rdfs:subClassOf obo:BFO_0000030 .
+
+:P107_0001016 a owl:Class ;
+  rdfs:label "covered structure"@en ;
+  obo:IAO_0000115 "An object, such as a building or roofed shelter, that can protect a human being beneath it from a falling small unmanned aircraft."@en ;
+  dcterms:source "14 CFR 107.39(b)" ;
+  rdfs:subClassOf obo:BFO_0000030 .
+
+:P107_0001017 a owl:Class ;
+  rdfs:label "property item"@en ;
+  obo:IAO_0000115 "A material entity, other than the small unmanned aircraft itself, that is owned by some person and can be damaged."@en ;
+  dcterms:source "14 CFR 107.9(b)" ;
+  rdfs:subClassOf obo:BFO_0000040 .
+
+:P107_0001018 a owl:Class ;
+  rdfs:label "hazardous material"@en ;
+  obo:IAO_0000115 "A material entity that is a portion of a substance or material designated as hazardous under 49 CFR 171.8."@en ;
+  dcterms:source "14 CFR 107.36" ;
+  rdfs:subClassOf obo:BFO_0000040 .
+
+## ---- Sites and temporal regions ----
+
+:P107_0001019 a owl:Class ;
+  rdfs:label "airspace region"@en ;
+  obo:IAO_0000115 "A site above the surface of the earth within which aircraft may be located."@en ;
+  dcterms:source "14 CFR part 71" ;
+  rdfs:subClassOf obo:BFO_0000029 .
+
+:P107_0001020 a owl:Class ;
+  rdfs:label "controlled airspace for Part 107"@en ;
+  obo:IAO_0000115 "An airspace region that is Class B, Class C, or Class D airspace, or within the lateral boundaries of the surface area of Class E airspace designated for an airport."@en ;
+  dcterms:source "14 CFR 107.41" ;
+  rdfs:subClassOf :P107_0001019 .
+
+:P107_0001021 a owl:Class ;
+  rdfs:label "Class B airspace"@en ;
+  obo:IAO_0000115 "An airspace region designated as Class B airspace under 14 CFR part 71."@en ;
+  dcterms:source "14 CFR 71.41" ;
+  rdfs:subClassOf :P107_0001020 .
+
+:P107_0001022 a owl:Class ;
+  rdfs:label "Class C airspace"@en ;
+  obo:IAO_0000115 "An airspace region designated as Class C airspace under 14 CFR part 71."@en ;
+  dcterms:source "14 CFR 71.51" ;
+  rdfs:subClassOf :P107_0001020 .
+
+:P107_0001023 a owl:Class ;
+  rdfs:label "Class D airspace"@en ;
+  obo:IAO_0000115 "An airspace region designated as Class D airspace under 14 CFR part 71."@en ;
+  dcterms:source "14 CFR 71.61" ;
+  rdfs:subClassOf :P107_0001020 .
+
+:P107_0001024 a owl:Class ;
+  rdfs:label "Class E surface area"@en ;
+  obo:IAO_0000115 "An airspace region within the lateral boundaries of the surface area of Class E airspace designated for an airport."@en ;
+  dcterms:source "14 CFR 107.41, 71.71" ;
+  rdfs:subClassOf :P107_0001020 .
+
+:P107_0001025 a owl:Class ;
+  rdfs:label "prohibited or restricted area"@en ;
+  obo:IAO_0000115 "An airspace region designated under 14 CFR part 73 within which flight is prohibited or restricted, absent permission of the using or controlling agency."@en ;
+  dcterms:source "14 CFR 107.45" ;
+  rdfs:subClassOf :P107_0001019 .
+
+:P107_0001026 a owl:Class ;
+  rdfs:label "airport, heliport, or seaplane base"@en ;
+  obo:IAO_0000115 "A site used for the landing and takeoff of aircraft, together with its traffic pattern."@en ;
+  dcterms:source "14 CFR 107.43" ;
+  rdfs:subClassOf obo:BFO_0000029 .
+
+:P107_0001027 a owl:Class ;
+  rdfs:label "night"@en ;
+  obo:IAO_0000115 "A temporal interval between the end of evening civil twilight and the beginning of morning civil twilight, as published in the Air Almanac and converted to local time."@en ;
+  dcterms:source "14 CFR 1.1 (night); 107.29" ;
+  rdfs:subClassOf obo:BFO_0000038 .
+
+:P107_0001028 a owl:Class ;
+  rdfs:label "civil twilight"@en ;
+  obo:IAO_0000115 "A temporal interval that is either the 30 minutes before official sunrise until sunrise, or official sunset until 30 minutes after, local time (with an Alaska variant referring to the Air Almanac)."@en ;
+  dcterms:source "14 CFR 107.29(c)" ;
+  rdfs:subClassOf obo:BFO_0000038 .
+
+## ---- Qualities and dispositions ----
+
+:P107_0001029 a owl:Class ;
+  rdfs:label "groundspeed"@en ;
+  obo:IAO_0000115 "A quality of an aircraft in flight that is the rate of its horizontal motion relative to the surface of the earth."@en ;
+  dcterms:source "14 CFR 107.51(a)" ;
+  obo:IAO_0000116 "BFO 2020 treats rates as process profiles; this is a quality at a time, a pragmatic simplification."@en ;
+  rdfs:subClassOf obo:BFO_0000019 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ; owl:someValuesFrom :P107_0001001 ] .
+
+:P107_0001030 a owl:Class ;
+  rdfs:label "altitude above ground level"@en ;
+  obo:IAO_0000115 "A relational quality of an aircraft that is its vertical distance above the surface directly beneath it."@en ;
+  dcterms:source "14 CFR 107.51(b)" ;
+  rdfs:subClassOf obo:BFO_0000019 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ; owl:someValuesFrom :P107_0001001 ] .
+
+:P107_0001031 a owl:Class ;
+  rdfs:label "flight visibility"@en ;
+  obo:IAO_0000115 "A quality of the atmosphere at a control station that is the average forward horizontal distance at which prominent unlighted objects may be seen by day and prominent lighted objects by night."@en ;
+  dcterms:source "14 CFR 107.51(c); 1.1" ;
+  rdfs:subClassOf obo:BFO_0000019 .
+
+:P107_0001032 a owl:Class ;
+  rdfs:label "vertical distance below cloud"@en ;
+  obo:IAO_0000115 "A relational quality of an aircraft that is its vertical distance below the base of the nearest cloud."@en ;
+  dcterms:source "14 CFR 107.51(d)(1)" ;
+  rdfs:subClassOf obo:BFO_0000019 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ; owl:someValuesFrom :P107_0001001 ] .
+
+:P107_0001033 a owl:Class ;
+  rdfs:label "horizontal distance from cloud"@en ;
+  obo:IAO_0000115 "A relational quality of an aircraft that is its horizontal distance from the nearest cloud."@en ;
+  dcterms:source "14 CFR 107.51(d)(2)" ;
+  rdfs:subClassOf obo:BFO_0000019 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ; owl:someValuesFrom :P107_0001001 ] .
+
+:P107_0001034 a owl:Class ;
+  rdfs:label "property damage magnitude"@en ;
+  obo:IAO_0000115 "A quality of damaged property that is the cost of its repair, including materials and labor, or, for total loss, its fair market value."@en ;
+  dcterms:source "14 CFR 107.9(b)" ;
+  rdfs:subClassOf obo:BFO_0000019 .
+
+:P107_0001035 a owl:Class ;
+  rdfs:label "impact energy transfer disposition"@en ;
+  obo:IAO_0000115 "A disposition of a small unmanned aircraft to transfer kinetic energy to a human being on impact, as measured by the equivalent transfer from a rigid object."@en ;
+  dcterms:source "14 CFR 107.120(a)(1), 107.130(a)(1)" ;
+  rdfs:subClassOf obo:BFO_0000016 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ; owl:someValuesFrom :P107_0001004 ] .
+
+:P107_0001036 a owl:Class ;
+  rdfs:label "safety defect"@en ;
+  obo:IAO_0000115 "A disposition of a small unmanned aircraft, arising from its design or production, to cause a casualty when operated over human beings."@en ;
+  dcterms:source "14 CFR 107.120(a)(3), 107.130(a)(3)" ;
+  rdfs:subClassOf obo:BFO_0000016 .
+
+:P107_0001037 a owl:Class ;
+  rdfs:label "anti-collision visibility function"@en ;
+  obo:IAO_0000115 "A function of anti-collision lighting to make the aircraft it is attached to visible to other aircraft at some distance."@en ;
+  dcterms:source "14 CFR 107.29(a)(2)" ;
+  rdfs:subClassOf obo:BFO_0000034 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ; owl:someValuesFrom :P107_0001009 ] .
+
+:P107_0001038 a owl:Class ;
+  rdfs:label "anti-collision visibility function, 3 statute miles"@en ;
+  obo:IAO_0000115 "An anti-collision visibility function realized in making the aircraft visible for at least 3 statute miles with a sufficient flash rate to avoid a collision."@en ;
+  dcterms:source "14 CFR 107.29(a)(2)" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001037 [ a owl:Restriction ; owl:onProperty :P107_0003005 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:minInclusive "3"^^xsd:decimal ] ) ] ] ) ] .
+
+:P107_0001039 a owl:Class ;
+  rdfs:label "disqualifying medical condition"@en ;
+  obo:IAO_0000115 "A disposition of a human being that would interfere with the safe operation of a small unmanned aircraft system."@en ;
+  dcterms:source "14 CFR 107.17" ;
+  rdfs:subClassOf obo:BFO_0000016 .
+
+## ---- Category-eligible aircraft (defined) ----
+
+:P107_0001040 a owl:Class ;
+  rdfs:label "Category 1 eligible small unmanned aircraft"@en ;
+  obo:IAO_0000115 "A small unmanned aircraft weighing 0.55 pounds or less on takeoff, including everything on board or attached, and having no exposed rotating parts that would lacerate human skin."@en ;
+  dcterms:source "14 CFR 107.110" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001004 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001003 [ a owl:Restriction ; owl:onProperty :P107_0003001 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:maxInclusive "0.55"^^xsd:decimal ] ) ] ] ) ] ] [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000178 ; owl:someValuesFrom :P107_0001008 ] ] ) ] .
+
+:P107_0001041 a owl:Class ;
+  rdfs:label "declaration of compliance"@en ;
+  obo:IAO_0000115 "Legal content, submitted to the FAA by an applicant, certifying that a make and model of small unmanned aircraft conforms to the Category 2 or Category 3 requirements of subpart D."@en ;
+  dcterms:source "14 CFR 107.3, 107.160" ;
+  rdfs:subClassOf lof:ODP001_0001001 .
+
+:P107_0001042 a owl:Class ;
+  rdfs:label "accepted declaration of compliance"@en ;
+  obo:IAO_0000115 "A declaration of compliance that the FAA has accepted and not rescinded."@en ;
+  dcterms:source "14 CFR 107.160(b), (d)" ;
+  rdfs:subClassOf :P107_0001041 .
+
+:P107_0001043 a owl:Class ;
+  rdfs:label "Category 2 eligible small unmanned aircraft"@en ;
+  obo:IAO_0000115 "A small unmanned aircraft that would not transfer more than 11 foot-pounds of kinetic energy on impact, has no exposed rotating parts that would lacerate human skin, has no safety defect, and is listed on an accepted declaration of compliance."@en ;
+  dcterms:source "14 CFR 107.115, 107.120" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001004 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001035 [ a owl:Restriction ; owl:onProperty :P107_0003002 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:maxInclusive "11"^^xsd:decimal ] ) ] ] ) ] ] [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000178 ; owl:someValuesFrom :P107_0001008 ] ] [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001036 ] ] [ a owl:Restriction ; owl:onProperty :P107_0002006 ; owl:someValuesFrom :P107_0001042 ] ) ] .
+
+:P107_0001044 a owl:Class ;
+  rdfs:label "Category 3 eligible small unmanned aircraft"@en ;
+  obo:IAO_0000115 "A small unmanned aircraft that would not transfer more than 25 foot-pounds of kinetic energy on impact, has no exposed rotating parts that would lacerate human skin, has no safety defect, and is listed on an accepted declaration of compliance."@en ;
+  dcterms:source "14 CFR 107.125, 107.130" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001004 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001035 [ a owl:Restriction ; owl:onProperty :P107_0003002 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:maxInclusive "25"^^xsd:decimal ] ) ] ] ) ] ] [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000178 ; owl:someValuesFrom :P107_0001008 ] ] [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001036 ] ] [ a owl:Restriction ; owl:onProperty :P107_0002006 ; owl:someValuesFrom :P107_0001042 ] ) ] .
+
+:P107_0001045 a owl:Class ;
+  rdfs:label "airworthiness certificate"@en ;
+  obo:IAO_0000115 "Legal content issued under 14 CFR part 21 certifying that an aircraft conforms to its type design and is in condition for safe operation."@en ;
+  dcterms:source "14 CFR 107.140" ;
+  rdfs:subClassOf lof:ODP001_0001001 .
+
+:P107_0001046 a owl:Class ;
+  rdfs:label "Category 4 eligible small unmanned aircraft"@en ;
+  obo:IAO_0000115 "A small unmanned aircraft that has an airworthiness certificate issued under part 21 whose operating limitations do not prohibit operations over human beings."@en ;
+  dcterms:source "14 CFR 107.140" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001004 [ a owl:Restriction ; owl:onProperty :P107_0002007 ; owl:someValuesFrom :P107_0001045 ] ) ] .
+
+## ---- Legal content specific to Part 107 ----
+
+:P107_0001047 a owl:Class ;
+  rdfs:label "remote pilot certificate with a small UAS rating"@en ;
+  obo:IAO_0000115 "Legal content, issued by the FAA under subpart C, that authorizes its holder to act as remote pilot in command or manipulate the controls of a small UAS."@en ;
+  dcterms:source "14 CFR 107.12, 107.63" ;
+  rdfs:subClassOf lof:ODP001_0001001 .
+
+:P107_0001048 a owl:Class ;
+  rdfs:label "certificate of waiver"@en ;
+  obo:IAO_0000115 "Legal content issued by the Administrator that relieves its holder of one or more requirements listed in 107.205, subject to conditions, for operations that can be conducted safely."@en ;
+  dcterms:source "14 CFR 107.200, 107.205" ;
+  rdfs:subClassOf lof:ODP001_0001001 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :P107_0002010 ; owl:someValuesFrom lof:ODP001_0001005 ] .
+
+:P107_0001049 a owl:Class ;
+  rdfs:label "ATC authorization"@en ;
+  obo:IAO_0000115 "Legal content issued by Air Traffic Control, directly or through an automated capability such as LAANC, that permits a small UAS operation in controlled airspace."@en ;
+  dcterms:source "14 CFR 107.41" ;
+  rdfs:subClassOf lof:ODP001_0001001 .
+
+:P107_0001050 a owl:Class ;
+  rdfs:label "means of compliance"@en ;
+  obo:IAO_0000115 "A generically dependent continuant specifying test, analysis, or inspection by which an applicant shows that a small unmanned aircraft meets the Category 2 or Category 3 injury-severity limits, once accepted by the FAA."@en ;
+  dcterms:source "14 CFR 107.155" ;
+  rdfs:subClassOf obo:BFO_0000031 .
+
+:P107_0001051 a owl:Class ;
+  rdfs:label "operating instructions"@en ;
+  obo:IAO_0000115 "A generically dependent continuant, provided by the applicant with each aircraft, that describes how to operate it safely over people."@en ;
+  dcterms:source "14 CFR 107.120(b)(2)" ;
+  rdfs:subClassOf obo:BFO_0000031 .
+
+:P107_0001052 a owl:Class ;
+  rdfs:label "approved flight manual"@en ;
+  obo:IAO_0000115 "Legal content, approved with an airworthiness certificate, that states the operating limitations of a Category 4 aircraft."@en ;
+  dcterms:source "14 CFR 107.140(b)" ;
+  rdfs:subClassOf lof:ODP001_0001001 .
+
+:P107_0001053 a owl:Class ;
+  rdfs:label "safety event report"@en ;
+  obo:IAO_0000115 "A generically dependent continuant, submitted to the FAA, describing an operation that resulted in serious injury, loss of consciousness, or property damage above the reporting threshold."@en ;
+  dcterms:source "14 CFR 107.9" ;
+  rdfs:subClassOf obo:BFO_0000031 .
+
+## ---- Legal roles ----
+
+:P107_0001054 a owl:Class ;
+  rdfs:label "remote pilot in command role"@en ;
+  obo:IAO_0000115 "A legal role, borne by a person holding a remote pilot certificate with a small UAS rating, that is conferred by designation and that carries final authority and responsibility for the operation and safety of a small UAS operation."@en ;
+  dcterms:source "14 CFR 107.3, 107.19" ;
+  skos:altLabel "RPIC"@en ;
+  rdfs:subClassOf lof:ODP002_0001000 .
+
+:P107_0001055 a owl:Class ;
+  rdfs:label "person manipulating the controls role"@en ;
+  obo:IAO_0000115 "A legal role of a person who controls the flight of a small unmanned aircraft by manipulating its flight controls, whether or not that person is the remote pilot in command."@en ;
+  dcterms:source "14 CFR 107.12(b), 107.51" ;
+  rdfs:subClassOf lof:ODP002_0001000 .
+
+:P107_0001056 a owl:Class ;
+  rdfs:label "visual observer role"@en ;
+  obo:IAO_0000115 "A legal role of a person designated by the remote pilot in command to assist in seeing and avoiding other air traffic and hazards by maintaining visual line of sight with the small unmanned aircraft."@en ;
+  dcterms:source "14 CFR 107.3, 107.33" ;
+  rdfs:subClassOf lof:ODP002_0001000 .
+
+:P107_0001057 a owl:Class ;
+  rdfs:label "remote pilot certificate holder role"@en ;
+  obo:IAO_0000115 "A legal role, conferred by the issuance of a remote pilot certificate with a small UAS rating, that is specified by that certificate's content."@en ;
+  dcterms:source "14 CFR 107.61, 107.63" ;
+  rdfs:subClassOf lof:ODP002_0001000 .
+
+:P107_0001058 a owl:Class ;
+  rdfs:label "small UAS owner role"@en ;
+  obo:IAO_0000115 "A legal role of a person in whose name a small unmanned aircraft is registered."@en ;
+  dcterms:source "14 CFR 107.7(b), 107.13; part 48" ;
+  rdfs:subClassOf lof:ODP002_0001000 .
+
+:P107_0001059 a owl:Class ;
+  rdfs:label "small UAS operator role"@en ;
+  obo:IAO_0000115 "A legal role of a person or organization that causes a small UAS operation to be conducted and designates its remote pilot in command."@en ;
+  dcterms:source "14 CFR 107.7(b), 107.19(a)" ;
+  rdfs:subClassOf lof:ODP002_0001000 .
+
+:P107_0001060 a owl:Class ;
+  rdfs:label "declaration of compliance holder role"@en ;
+  obo:IAO_0000115 "A legal role of a person who has submitted a declaration of compliance and is responsible for the aircraft listed on it, including the obligations of 107.120(b) and 107.130(b)."@en ;
+  dcterms:source "14 CFR 107.120(b), 107.160, 107.165" ;
+  rdfs:subClassOf lof:ODP002_0001000 .
+
+:P107_0001061 a owl:Class ;
+  rdfs:label "certificate of waiver holder role"@en ;
+  obo:IAO_0000115 "A legal role of a person to whom a certificate of waiver has been issued."@en ;
+  dcterms:source "14 CFR 107.200(c)" ;
+  rdfs:subClassOf lof:ODP002_0001000 .
+
+:P107_0001062 a owl:Class ;
+  rdfs:label "direct participant role"@en ;
+  obo:IAO_0000115 "A role of a human being who is directly participating in the operation of a small unmanned aircraft, such as the remote pilot in command, a visual observer, or a crew member."@en ;
+  dcterms:source "14 CFR 107.39(a)" ;
+  obo:IAO_0000116 "Not a legal role in the ODP-002 sense: it is not conferred by a legal act, but the law attends to it."@en ;
+  rdfs:subClassOf obo:BFO_0000023 .
+
+:P107_0001063 a owl:Class ;
+  rdfs:label "FAA Administrator office role"@en ;
+  obo:IAO_0000115 "A legal role, borne by the person holding the office of Administrator of the Federal Aviation Administration, that is specified by 49 U.S.C. 106 and is realized in rulemaking, waiver, and enforcement acts."@en ;
+  dcterms:source "49 U.S.C. 106(f); 14 CFR 107.200" ;
+  obo:IAO_0000116 "See LOF-ODP-002 open question 1 on offices."@en ;
+  rdfs:subClassOf lof:ODP002_0001000 .
+
+## ---- Processes: operations ----
+
+:P107_0001064 a owl:Class ;
+  rdfs:label "small UAS flight operation"@en ;
+  obo:IAO_0000115 "A process in which a small unmanned aircraft is flown, beginning when it is readied for takeoff and ending when it has landed and its power plant is shut down, in which a remote pilot in command participates."@en ;
+  dcterms:source "14 CFR 107.1, 107.19" ;
+  rdfs:subClassOf obo:BFO_0000015 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000057 ; owl:someValuesFrom :P107_0001004 ] ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000057 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001012 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ) ] ] .
+
+:P107_0001065 a owl:Class ;
+  rdfs:label "visual line of sight operation"@en ;
+  obo:IAO_0000115 "A small UAS flight operation throughout which the remote pilot in command, the visual observer if one is used, and the person manipulating the controls can see the aircraft with vision unaided by any device other than corrective lenses, so as to know its location, attitude, altitude, and direction, observe the airspace for hazards, and determine that it does not endanger others."@en ;
+  dcterms:source "14 CFR 107.31" ;
+  rdfs:subClassOf :P107_0001064 .
+
+:P107_0001066 a owl:Class ;
+  rdfs:label "beyond visual line of sight operation"@en ;
+  obo:IAO_0000115 "A small UAS flight operation that is not a visual line of sight operation."@en ;
+  dcterms:source "14 CFR 107.31, 107.205; proposed part 108" ;
+  obo:IAO_0000116 "Permitted under Part 107 only under a certificate of waiver of 107.31."@en ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Class ; owl:complementOf :P107_0001065 ] ) ] .
+
+:P107_0001067 a owl:Class ;
+  rdfs:label "night operation"@en ;
+  obo:IAO_0000115 "A small UAS flight operation that occurs during some night."@en ;
+  dcterms:source "14 CFR 107.29(a)" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty :P107_0002004 ; owl:someValuesFrom :P107_0001027 ] ) ] .
+
+:P107_0001068 a owl:Class ;
+  rdfs:label "civil twilight operation"@en ;
+  obo:IAO_0000115 "A small UAS flight operation that occurs during some civil twilight."@en ;
+  dcterms:source "14 CFR 107.29(b)" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty :P107_0002004 ; owl:someValuesFrom :P107_0001028 ] ) ] .
+
+:P107_0001069 a owl:Class ;
+  rdfs:label "operation over human beings"@en ;
+  obo:IAO_0000115 "A small UAS flight operation that passes over some human being who is not directly participating in it."@en ;
+  dcterms:source "14 CFR 107.39, 107.100" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty :P107_0002001 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001012 [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001062 ] ] ) ] ] ) ] .
+
+:P107_0001070 a owl:Class ;
+  rdfs:label "operation over an open-air assembly"@en ;
+  obo:IAO_0000115 "An operation over human beings that passes over some open-air assembly."@en ;
+  dcterms:source "14 CFR 107.110, 107.115(b), 107.125(b)" ;
+  rdfs:subClassOf :P107_0001069 .
+
+:P107_0001071 a owl:Class ;
+  rdfs:label "operation over moving vehicles"@en ;
+  obo:IAO_0000115 "A small UAS flight operation that passes over some vehicle in motion with a human being in it."@en ;
+  dcterms:source "14 CFR 107.145" ;
+  rdfs:subClassOf :P107_0001064 .
+
+:P107_0001072 a owl:Class ;
+  rdfs:label "operation from a moving vehicle"@en ;
+  obo:IAO_0000115 "A small UAS flight operation conducted from a vehicle that is in motion."@en ;
+  dcterms:source "14 CFR 107.25" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty :P107_0002002 ; owl:someValuesFrom :P107_0001015 ] ) ] .
+
+:P107_0001073 a owl:Class ;
+  rdfs:label "operation from a moving aircraft"@en ;
+  obo:IAO_0000115 "A small UAS flight operation conducted from an aircraft in flight."@en ;
+  dcterms:source "14 CFR 107.25(a)" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty :P107_0002002 ; owl:someValuesFrom :P107_0001001 ] ) ] .
+
+:P107_0001074 a owl:Class ;
+  rdfs:label "operation in controlled airspace"@en ;
+  obo:IAO_0000115 "A small UAS flight operation that occurs within controlled airspace for Part 107."@en ;
+  dcterms:source "14 CFR 107.41" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty :P107_0002003 ; owl:someValuesFrom :P107_0001020 ] ) ] .
+
+:P107_0001075 a owl:Class ;
+  rdfs:label "operation in a prohibited or restricted area"@en ;
+  obo:IAO_0000115 "A small UAS flight operation that occurs within a prohibited or restricted area."@en ;
+  dcterms:source "14 CFR 107.45" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty :P107_0002003 ; owl:someValuesFrom :P107_0001025 ] ) ] .
+
+:P107_0001076 a owl:Class ;
+  rdfs:label "operation carrying hazardous material"@en ;
+  obo:IAO_0000115 "A small UAS flight operation in which the aircraft carries some hazardous material."@en ;
+  dcterms:source "14 CFR 107.36" ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty obo:BFO_0000057 ; owl:someValuesFrom :P107_0001018 ] ) ] .
+
+:P107_0001077 a owl:Class ;
+  rdfs:label "multiple-aircraft operation by one person"@en ;
+  obo:IAO_0000115 "A small UAS flight operation in which one person acts as remote pilot in command, visual observer, or person manipulating the controls for more than one unmanned aircraft at the same time."@en ;
+  dcterms:source "14 CFR 107.35" ;
+  rdfs:subClassOf :P107_0001064 .
+
+:P107_0001078 a owl:Class ;
+  rdfs:label "carriage of property for compensation"@en ;
+  obo:IAO_0000115 "A small UAS flight operation in which the aircraft carries the property of another for compensation or hire."@en ;
+  dcterms:source "14 CFR 107.25(b), 107.205(b)" ;
+  rdfs:subClassOf :P107_0001064 .
+
+:P107_0001079 a owl:Class ;
+  rdfs:label "careless or reckless operation"@en ;
+  obo:IAO_0000115 "A small UAS flight operation conducted so as to endanger the life or property of another."@en ;
+  dcterms:source "14 CFR 107.23" ;
+  rdfs:subClassOf :P107_0001064 .
+
+:P107_0001080 a owl:Class ;
+  rdfs:label "loss of control event"@en ;
+  obo:IAO_0000115 "A process during a small UAS flight operation in which the person manipulating the controls ceases to be able to direct the aircraft's flight, for any reason, including loss of the command and control link."@en ;
+  dcterms:source "14 CFR 107.19(c)" ;
+  rdfs:subClassOf obo:BFO_0000015 .
+
+:P107_0001081 a owl:Class ;
+  rdfs:label "bodily injury"@en ;
+  obo:IAO_0000115 "A material entity that is a portion of damaged tissue in a human being, resulting from some process external to the body."@en ;
+  dcterms:source "14 CFR 107.9(a); 49 CFR 830.2" ;
+  obo:IAO_0000116 "Placeholder for alignment with OGMS disorder."@en ;
+  rdfs:subClassOf obo:BFO_0000040 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000176 ; owl:someValuesFrom :P107_0001012 ] .
+
+:P107_0001082 a owl:Class ;
+  rdfs:label "reportable bone fracture"@en ;
+  obo:IAO_0000115 "A bodily injury that is a fracture of any bone other than a simple fracture of a finger, toe, or nose."@en ;
+  dcterms:source "49 CFR 830.2 (serious injury)(2)" ;
+  rdfs:subClassOf :P107_0001081 .
+
+:P107_0001083 a owl:Class ;
+  rdfs:label "severe hemorrhage or nerve, muscle, or tendon damage"@en ;
+  obo:IAO_0000115 "A bodily injury that is a severe hemorrhage or damage to nerve, muscle, or tendon."@en ;
+  dcterms:source "49 CFR 830.2 (serious injury)(3)" ;
+  rdfs:subClassOf :P107_0001081 .
+
+:P107_0001084 a owl:Class ;
+  rdfs:label "internal organ injury"@en ;
+  obo:IAO_0000115 "A bodily injury involving any internal organ."@en ;
+  dcterms:source "49 CFR 830.2 (serious injury)(4)" ;
+  rdfs:subClassOf :P107_0001081 .
+
+:P107_0001085 a owl:Class ;
+  rdfs:label "reportable burn"@en ;
+  obo:IAO_0000115 "A bodily injury that is a second- or third-degree burn, or a burn affecting more than 5 percent of the body surface."@en ;
+  dcterms:source "49 CFR 830.2 (serious injury)(5)" ;
+  rdfs:subClassOf :P107_0001081 .
+
+:P107_0001086 a owl:Class ;
+  rdfs:label "FAA serious injury"@en ;
+  obo:IAO_0000115 "A bodily injury that qualifies as Level 3 or higher on the Abbreviated Injury Scale of the Association for the Advancement of Automotive Medicine."@en ;
+  dcterms:source "AC 107-2A, 4.4 (guidance construing 14 CFR 107.9(a)); 14 CFR 107.9 itself leaves the term undefined" ;
+  obo:IAO_0000116 "Not regulatory text: Part 107 uses 'serious injury' without defining it. Contrast NTSB serious injury."@en ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001081 [ a owl:Restriction ; owl:onProperty :P107_0003006 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:minInclusive "3"^^xsd:decimal ] ) ] ] ) ] .
+
+:P107_0001087 a owl:Class ;
+  rdfs:label "NTSB serious injury"@en ;
+  obo:IAO_0000115 "A bodily injury that requires hospitalization for more than 48 hours, commencing within 7 days of the injury; or is a reportable bone fracture; or is a severe hemorrhage or nerve, muscle, or tendon damage; or involves an internal organ; or is a reportable burn."@en ;
+  dcterms:source "49 CFR 830.2" ;
+  obo:IAO_0000116 "The 7-day onset condition on hospitalization is not encoded."@en ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001081 [ a owl:Class ; owl:unionOf ( :P107_0001082 :P107_0001083 :P107_0001084 :P107_0001085 [ a owl:Restriction ; owl:onProperty :P107_0003007 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:minExclusive "48"^^xsd:decimal ] ) ] ] ) ] ) ] .
+
+:P107_0001088 a owl:Class ;
+  rdfs:label "107.9 serious injury event"@en ;
+  obo:IAO_0000115 "A process, resulting from a small UAS flight operation, that brings about an FAA serious injury or a loss of consciousness in some human being."@en ;
+  dcterms:source "14 CFR 107.9(a)" ;
+  rdfs:subClassOf obo:BFO_0000015 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :P107_0002011 ; owl:someValuesFrom :P107_0001086 ] .
+
+:P107_0001089 a owl:Class ;
+  rdfs:label "NTSB unmanned aircraft accident"@en ;
+  obo:IAO_0000115 "An occurrence associated with the operation of a public or civil unmanned aircraft system, between activation with the purpose of flight and deactivation at the end of its mission, in which any person suffers death or NTSB serious injury, or in which an aircraft holding an airworthiness certificate sustains substantial damage."@en ;
+  dcterms:source "49 CFR 830.2 (unmanned aircraft accident)" ;
+  obo:IAO_0000116 "Requires immediate notification of the NTSB under 49 CFR 830.5. Only the injury branch is encoded here."@en ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( obo:BFO_0000015 [ a owl:Restriction ; owl:onProperty :P107_0002011 ; owl:someValuesFrom :P107_0001087 ] ) ] .
+
+:P107_0001090 a owl:Class ;
+  rdfs:label "reportable property damage event"@en ;
+  obo:IAO_0000115 "A process, resulting from a small UAS flight operation, in which property other than the aircraft is damaged such that repair cost exceeds $500 or, for total loss, fair market value exceeds $500."@en ;
+  dcterms:source "14 CFR 107.9(b)" ;
+  rdfs:subClassOf obo:BFO_0000015 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000057 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001017 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001034 [ a owl:Restriction ; owl:onProperty :P107_0003008 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:minExclusive "500"^^xsd:decimal ] ) ] ] ) ] ] ) ] ] .
+
+:P107_0001091 a owl:Class ;
+  rdfs:label "preflight assessment"@en ;
+  obo:IAO_0000115 "A process, performed by the remote pilot in command before flight, of assessing local weather, airspace and flight restrictions, the location of persons and property on the surface, and other ground hazards, and briefing participants."@en ;
+  dcterms:source "14 CFR 107.49" ;
+  rdfs:subClassOf obo:BFO_0000015 .
+
+:P107_0001092 a owl:Class ;
+  rdfs:label "preflight condition check"@en ;
+  obo:IAO_0000115 "A process in which the remote pilot in command checks the small UAS to determine that it is in a condition for safe operation."@en ;
+  dcterms:source "14 CFR 107.15, 107.49(c)-(e)" ;
+  rdfs:subClassOf obo:BFO_0000015 .
+
+:P107_0001093 a owl:Class ;
+  rdfs:label "remote identification broadcast"@en ;
+  obo:IAO_0000115 "A process in which an unmanned aircraft or attached module broadcasts identification and location messages as required by 14 CFR part 89."@en ;
+  dcterms:source "14 CFR 89.110, 89.115; 107.110, 107.115(b)" ;
+  rdfs:subClassOf obo:BFO_0000015 .
+
+## ---- Legal acts (ODP-001, ODP-002) ----
+
+:P107_0001094 a owl:Class ;
+  rdfs:label "RPIC designation act"@en ;
+  obo:IAO_0000115 "A role conferral act, performed before or during flight, in which a person is designated as remote pilot in command of a small UAS operation."@en ;
+  dcterms:source "14 CFR 107.19(a)" ;
+  rdfs:subClassOf lof:ODP002_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP002_0001100 ; owl:someValuesFrom :P107_0001054 ] .
+
+:P107_0001095 a owl:Class ;
+  rdfs:label "remote pilot certificate issuance"@en ;
+  obo:IAO_0000115 "A role conferral act in which the FAA issues a remote pilot certificate with a small UAS rating to an applicant who meets 107.61 and has passed the initial knowledge test or completed training."@en ;
+  dcterms:source "14 CFR 107.63" ;
+  rdfs:subClassOf lof:ODP002_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP001_0001100 ; owl:someValuesFrom :P107_0001047 ] .
+
+:P107_0001096 a owl:Class ;
+  rdfs:label "certificate surrender"@en ;
+  obo:IAO_0000115 "A role termination act in which a certificate holder voluntarily surrenders the remote pilot certificate by signed statement."@en ;
+  dcterms:source "14 CFR 107.79" ;
+  rdfs:subClassOf lof:ODP002_0001003 .
+
+:P107_0001097 a owl:Class ;
+  rdfs:label "certificate suspension or revocation"@en ;
+  obo:IAO_0000115 "A role termination act in which the FAA suspends or revokes a remote pilot certificate."@en ;
+  dcterms:source "14 CFR 107.57, 107.59; 49 U.S.C. 44709" ;
+  rdfs:subClassOf lof:ODP002_0001003 .
+
+:P107_0001098 a owl:Class ;
+  rdfs:label "declaration of compliance submission"@en ;
+  obo:IAO_0000115 "A legal act in which an applicant submits a declaration of compliance to the FAA."@en ;
+  dcterms:source "14 CFR 107.160(a)" ;
+  rdfs:subClassOf lof:ODP001_0001000 .
+
+:P107_0001099 a owl:Class ;
+  rdfs:label "declaration of compliance acceptance"@en ;
+  obo:IAO_0000115 "A legal act in which the FAA accepts a declaration of compliance, after which aircraft listed on it may be used in Category 2 or 3 operations."@en ;
+  dcterms:source "14 CFR 107.160(b)" ;
+  rdfs:subClassOf lof:ODP001_0001000 .
+
+:P107_0001100 a owl:Class ;
+  rdfs:label "declaration of compliance rescission"@en ;
+  obo:IAO_0000115 "A legal act in which the FAA rescinds a declaration of compliance, by proposed rescission with a 30-day response period or, in an emergency, immediately."@en ;
+  dcterms:source "14 CFR 107.160(d)" ;
+  rdfs:subClassOf lof:ODP001_0001000 .
+
+:P107_0001101 a owl:Class ;
+  rdfs:label "waiver issuance"@en ;
+  obo:IAO_0000115 "A role conferral act in which the Administrator issues a certificate of waiver, establishing its content and conferring the waiver holder role."@en ;
+  dcterms:source "14 CFR 107.200" ;
+  rdfs:subClassOf lof:ODP002_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP001_0001100 ; owl:someValuesFrom :P107_0001048 ] .
+
+:P107_0001102 a owl:Class ;
+  rdfs:label "ATC authorization grant"@en ;
+  obo:IAO_0000115 "A legal act in which Air Traffic Control grants an ATC authorization."@en ;
+  dcterms:source "14 CFR 107.41" ;
+  rdfs:subClassOf lof:ODP001_0001000 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP001_0001100 ; owl:someValuesFrom :P107_0001049 ] .
+
+:P107_0001103 a owl:Class ;
+  rdfs:label "safety event report submission"@en ;
+  obo:IAO_0000115 "A legal act in which the remote pilot in command submits a safety event report to the FAA."@en ;
+  dcterms:source "14 CFR 107.9" ;
+  rdfs:subClassOf lof:ODP001_0001000 .
+
+:P107_0001104 a owl:Class ;
+  rdfs:label "aeronautical knowledge test"@en ;
+  obo:IAO_0000115 "A process in which a person is examined on the knowledge areas listed in 107.73."@en ;
+  dcterms:source "14 CFR 107.73" ;
+  rdfs:subClassOf obo:BFO_0000015 .
+
+:P107_0001105 a owl:Class ;
+  rdfs:label "recurrent training"@en ;
+  obo:IAO_0000115 "A process of training in the knowledge areas listed in 107.74 that keeps a certificate holder current."@en ;
+  dcterms:source "14 CFR 107.65, 107.74" ;
+  rdfs:subClassOf obo:BFO_0000015 .
+
+## ---- Legal positions (ODP-003) ----
+
+:P107_0001106 a owl:Class ;
+  rdfs:label "duty to hold a remote pilot certificate"@en ;
+  obo:IAO_0000115 "A duty of a person acting as remote pilot in command or manipulating the controls to hold a remote pilot certificate with a small UAS rating, unless under the direct supervision of one who does and can take immediate control."@en ;
+  dcterms:source "14 CFR 107.12" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001055 ] ] .
+
+:P107_0001107 a owl:Class ;
+  rdfs:label "duty not to continue unsafe flight"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command not to continue flight when they know or have reason to know that the small UAS is no longer in a condition for safe operation."@en ;
+  dcterms:source "14 CFR 107.15(b)" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001108 a owl:Class ;
+  rdfs:label "duty to contain hazard on loss of control"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command to ensure that the small unmanned aircraft will pose no undue hazard to other people, aircraft, or property in the event of a loss of control."@en ;
+  dcterms:source "14 CFR 107.19(c)" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001109 a owl:Class ;
+  rdfs:label "duty to maintain visual line of sight"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command, visual observer, and person manipulating the controls that the aircraft remain in visual line of sight throughout flight."@en ;
+  dcterms:source "14 CFR 107.31" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001110 a owl:Class ;
+  rdfs:label "duty not to operate over unprotected people"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command not to operate over a human being who is not directly participating, under a covered structure, or in a stationary vehicle, unless the operation meets a subpart D category."@en ;
+  dcterms:source "14 CFR 107.39" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001111 a owl:Class ;
+  rdfs:label "duty to obtain ATC authorization"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command not to operate in controlled airspace for Part 107 without an ATC authorization."@en ;
+  dcterms:source "14 CFR 107.41" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001112 a owl:Class ;
+  rdfs:label "duty to yield right of way"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command to yield the right of way to all aircraft and not to pass over, under, or ahead of an aircraft unless well clear."@en ;
+  dcterms:source "14 CFR 107.37" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001113 a owl:Class ;
+  rdfs:label "duty to observe operating limitations"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command and the person manipulating the controls to keep groundspeed at or below 87 knots, altitude at or below 400 feet above ground level (or within 400 feet of a structure), flight visibility at or above 3 statute miles, and at least 500 feet below and 2,000 feet horizontally from clouds."@en ;
+  dcterms:source "14 CFR 107.51" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001114 a owl:Class ;
+  rdfs:label "duty to report a safety event"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command to report to the FAA, within 10 calendar days, any operation resulting in serious injury, loss of consciousness, or property damage above $500."@en ;
+  dcterms:source "14 CFR 107.9" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001115 a owl:Class ;
+  rdfs:label "duty to present certificate and records"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command, owner, or person manipulating the controls to present the remote pilot certificate and identification, and required records, on request of the Administrator or other listed officials."@en ;
+  dcterms:source "14 CFR 107.7(a)" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001116 a owl:Class ;
+  rdfs:label "duty to perform preflight actions"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command to perform the preflight assessment, briefing, and checks of 107.49 before flight."@en ;
+  dcterms:source "14 CFR 107.49" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001117 a owl:Class ;
+  rdfs:label "duty to light the aircraft at night and civil twilight"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command, for operations at night or during civil twilight, to use anti-collision lighting visible for at least 3 statute miles, which may be dimmed but not extinguished."@en ;
+  dcterms:source "14 CFR 107.29" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001118 a owl:Class ;
+  rdfs:label "duty to maintain aeronautical knowledge recency"@en ;
+  obo:IAO_0000115 "A duty of a person acting as remote pilot in command to have passed the knowledge test or completed recurrent or part 61 training within the previous 24 calendar months."@en ;
+  dcterms:source "14 CFR 107.65" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001119 a owl:Class ;
+  rdfs:label "duty to report change of address"@en ;
+  obo:IAO_0000115 "A duty of a certificate holder to notify the FAA of a change of permanent mailing address within 30 days, failing which the certificate may not be exercised."@en ;
+  dcterms:source "14 CFR 107.77(c)" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001057 ] ] .
+
+:P107_0001120 a owl:Class ;
+  rdfs:label "duty to relabel before flight over people"@en ;
+  obo:IAO_0000115 "A duty of the remote pilot in command to relabel a Category 2 or 3 aircraft whose label is damaged, destroyed, or missing before operating it over human beings."@en ;
+  dcterms:source "14 CFR 107.135" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001054 ] ] .
+
+:P107_0001121 a owl:Class ;
+  rdfs:label "duty to maintain product support and notification"@en ;
+  obo:IAO_0000115 "A duty of a declaration of compliance holder to maintain a process for notifying the public and the FAA of safety issues and for correcting them."@en ;
+  dcterms:source "14 CFR 107.120(b)(3), 107.130(b)(3)" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001060 ] ] .
+
+:P107_0001122 a owl:Class ;
+  rdfs:label "duty to retain compliance records"@en ;
+  obo:IAO_0000115 "A duty of a declaration of compliance holder to retain the data supporting the declaration for 2 years after production ceases or after the declaration, as applicable."@en ;
+  dcterms:source "14 CFR 107.165" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001060 ] ] .
+
+:P107_0001123 a owl:Class ;
+  rdfs:label "duty to comply with waiver conditions"@en ;
+  obo:IAO_0000115 "A duty of a certificate of waiver holder to comply with the conditions and limitations stated in the waiver."@en ;
+  dcterms:source "14 CFR 107.200(c)" ;
+  rdfs:subClassOf lof:ODP003_0001002 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001061 ] ] .
+
+:P107_0001124 a owl:Class ;
+  rdfs:label "power to waive Part 107 requirements"@en ;
+  obo:IAO_0000115 "A power of the Administrator to issue a certificate of waiver of a provision listed in 107.205 on finding that the operation can be conducted safely."@en ;
+  dcterms:source "14 CFR 107.200, 107.205" ;
+  rdfs:subClassOf lof:ODP003_0001005 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001063 ] ] .
+
+:P107_0001125 a owl:Class ;
+  rdfs:label "power to rescind a declaration of compliance"@en ;
+  obo:IAO_0000115 "A power of the FAA to rescind an accepted declaration of compliance for non-compliance, for falsification, or in an emergency."@en ;
+  dcterms:source "14 CFR 107.160(d)" ;
+  rdfs:subClassOf lof:ODP003_0001005 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001063 ] ] .
+
+:P107_0001126 a owl:Class ;
+  rdfs:label "power to deny, suspend, or revoke for drug or alcohol offenses"@en ;
+  obo:IAO_0000115 "A power of the FAA to deny an application for up to one year after a drug or alcohol offense or a refused test, or to suspend or revoke a remote pilot certificate."@en ;
+  dcterms:source "14 CFR 107.57, 107.59" ;
+  rdfs:subClassOf lof:ODP003_0001005 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001063 ] ] .
+
+:P107_0001127 a owl:Class ;
+  rdfs:label "power to inspect and test"@en ;
+  obo:IAO_0000115 "A power of the Administrator to inspect and test a small UAS, its operation, and the facilities and records of a declaration holder."@en ;
+  dcterms:source "14 CFR 107.7(b), (c)" ;
+  rdfs:subClassOf lof:ODP003_0001005 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001100 ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom :P107_0001063 ] ] .
+
+## ---- Additions (0.1.1): remaining 107.3 term, limits as violation classes, periods, citations ----
+
+:P107_0001128 a owl:Class ;
+  rdfs:label "corrective lenses"@en ;
+  obo:IAO_0000115 "Spectacles or contact lenses."@en ;
+  dcterms:source "14 CFR 107.3" ;
+  rdfs:subClassOf obo:BFO_0000030 .
+
+:P107_0001129 a owl:Class ;
+  rdfs:label "age"@en ;
+  obo:IAO_0000115 "A quality of a human being that is the time elapsed since the human being's birth."@en ;
+  dcterms:source "14 CFR 107.61(a)" ;
+  rdfs:subClassOf obo:BFO_0000019 ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ; owl:someValuesFrom :P107_0001012 ] .
+
+:P107_0001130 a owl:Class ;
+  rdfs:label "applicant meeting the minimum age"@en ;
+  obo:IAO_0000115 "A human being at least 16 years of age, as required of an applicant for a remote pilot certificate."@en ;
+  dcterms:source "14 CFR 107.61(a)" ;
+  obo:IAO_0000116 "Encodes only the age criterion of 107.61; the other eligibility criteria are not modeled."@en ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001012 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001129 [ a owl:Restriction ; owl:onProperty :P107_0003011 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:minInclusive "16"^^xsd:decimal ] ) ] ] ) ] ] ) ] .
+
+:P107_0001131 a owl:Class ;
+  rdfs:label "groundspeed limit exceedance"@en ;
+  obo:IAO_0000115 "A small UAS flight operation in which the aircraft's groundspeed exceeds 87 knots."@en ;
+  dcterms:source "14 CFR 107.51(a)" ;
+  obo:IAO_0000116 "A violation class: membership shows breach of the limit, which makes the limit checkable by the reasoner."@en ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty obo:BFO_0000057 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001004 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001029 [ a owl:Restriction ; owl:onProperty :P107_0003003 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:minExclusive "87"^^xsd:decimal ] ) ] ] ) ] ] ) ] ] ) ] .
+
+:P107_0001132 a owl:Class ;
+  rdfs:label "altitude limit exceedance"@en ;
+  obo:IAO_0000115 "A small UAS flight operation in which the aircraft is higher than 400 feet above ground level. Does not encode the exception for flight within a 400-foot radius of a structure."@en ;
+  dcterms:source "14 CFR 107.51(b)" ;
+  obo:IAO_0000116 "A violation class: membership shows breach of the limit, which makes the limit checkable by the reasoner."@en ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty obo:BFO_0000057 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001004 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001030 [ a owl:Restriction ; owl:onProperty :P107_0003004 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:minExclusive "400"^^xsd:decimal ] ) ] ] ) ] ] ) ] ] ) ] .
+
+:P107_0001133 a owl:Class ;
+  rdfs:label "flight visibility shortfall operation"@en ;
+  obo:IAO_0000115 "A small UAS flight operation in which flight visibility from the control station is less than 3 statute miles."@en ;
+  dcterms:source "14 CFR 107.51(c)" ;
+  obo:IAO_0000116 "A violation class: membership shows breach of the limit, which makes the limit checkable by the reasoner."@en ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty obo:BFO_0000057 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( obo:BFO_0000040 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001031 [ a owl:Restriction ; owl:onProperty :P107_0003005 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:maxExclusive "3"^^xsd:decimal ] ) ] ] ) ] ] ) ] ] ) ] .
+
+:P107_0001134 a owl:Class ;
+  rdfs:label "vertical cloud clearance shortfall operation"@en ;
+  obo:IAO_0000115 "A small UAS flight operation in which the aircraft is less than 500 feet below a cloud."@en ;
+  dcterms:source "14 CFR 107.51(d)(1)" ;
+  obo:IAO_0000116 "A violation class: membership shows breach of the limit, which makes the limit checkable by the reasoner."@en ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty obo:BFO_0000057 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001004 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001032 [ a owl:Restriction ; owl:onProperty :P107_0003004 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:maxExclusive "500"^^xsd:decimal ] ) ] ] ) ] ] ) ] ] ) ] .
+
+:P107_0001135 a owl:Class ;
+  rdfs:label "horizontal cloud clearance shortfall operation"@en ;
+  obo:IAO_0000115 "A small UAS flight operation in which the aircraft is less than 2,000 feet horizontally from a cloud."@en ;
+  dcterms:source "14 CFR 107.51(d)(2)" ;
+  obo:IAO_0000116 "A violation class: membership shows breach of the limit, which makes the limit checkable by the reasoner."@en ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :P107_0001064 [ a owl:Restriction ; owl:onProperty obo:BFO_0000057 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001004 [ a owl:Restriction ; owl:onProperty obo:BFO_0000196 ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( :P107_0001033 [ a owl:Restriction ; owl:onProperty :P107_0003004 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:maxExclusive "2000"^^xsd:decimal ] ) ] ] ) ] ] ) ] ] ) ] .
+
+
+#################### Disjointness ####################
+
+[] a owl:AllDisjointClasses ; owl:members ( :P107_0001065 :P107_0001066 ) .
+[] a owl:AllDisjointClasses ; owl:members ( :P107_0001001 :P107_0001005 :P107_0001006 :P107_0001009 :P107_0001012 :P107_0001015 :P107_0001016 ) .
+[] a owl:AllDisjointClasses ; owl:members ( :P107_0001054 :P107_0001056 ) .
+
+
+#################### Part 107 provisions (individuals of lof legal norm) ####################
+
+:P107_0004001 a owl:NamedIndividual , lof:ODP001_0001001 ; rdfs:label "14 CFR Part 107 (Small Unmanned Aircraft Systems)"@en ; dcterms:identifier "14 CFR 107" .
+
+:P107_s001 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.1 (Applicability)"@en ; dcterms:identifier "14 CFR 107.1" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s002 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.2 (Applicability of certification procedures for products and articles)"@en ; dcterms:identifier "14 CFR 107.2" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s003 a owl:NamedIndividual , lof:ODP001_0001006 ; rdfs:label "14 CFR 107.3 (Definitions)"@en ; dcterms:identifier "14 CFR 107.3" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s007 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.7 (Inspection, testing, and demonstration of compliance)"@en ; dcterms:identifier "14 CFR 107.7" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s009 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.9 (Safety event reporting)"@en ; dcterms:identifier "14 CFR 107.9" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s011 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.11 (Applicability (subpart B))"@en ; dcterms:identifier "14 CFR 107.11" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s012 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.12 (Requirement for a remote pilot certificate with a small UAS rating)"@en ; dcterms:identifier "14 CFR 107.12" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s013 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.13 (Registration)"@en ; dcterms:identifier "14 CFR 107.13" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s015 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.15 (Condition for safe operation)"@en ; dcterms:identifier "14 CFR 107.15" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s017 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.17 (Medical condition)"@en ; dcterms:identifier "14 CFR 107.17" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s019 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.19 (Remote pilot in command)"@en ; dcterms:identifier "14 CFR 107.19" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s023 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.23 (Hazardous operation)"@en ; dcterms:identifier "14 CFR 107.23" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s025 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.25 (Operation from a moving vehicle or aircraft)"@en ; dcterms:identifier "14 CFR 107.25" ; obo:BFO_0000176 :P107_0004001 ; obo:IAO_0000116 "Listed in 107.205 as subject to waiver (in whole or in part)."@en .
+:P107_s027 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.27 (Alcohol or drugs)"@en ; dcterms:identifier "14 CFR 107.27" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s029 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.29 (Operation at night)"@en ; dcterms:identifier "14 CFR 107.29" ; obo:BFO_0000176 :P107_0004001 ; obo:IAO_0000116 "Listed in 107.205 as subject to waiver (in whole or in part)."@en .
+:P107_s031 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.31 (Visual line of sight aircraft operation)"@en ; dcterms:identifier "14 CFR 107.31" ; obo:BFO_0000176 :P107_0004001 ; obo:IAO_0000116 "Listed in 107.205 as subject to waiver (in whole or in part)."@en .
+:P107_s033 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.33 (Visual observer)"@en ; dcterms:identifier "14 CFR 107.33" ; obo:BFO_0000176 :P107_0004001 ; obo:IAO_0000116 "Listed in 107.205 as subject to waiver (in whole or in part)."@en .
+:P107_s035 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.35 (Operation of multiple small unmanned aircraft)"@en ; dcterms:identifier "14 CFR 107.35" ; obo:BFO_0000176 :P107_0004001 ; obo:IAO_0000116 "Listed in 107.205 as subject to waiver (in whole or in part)."@en .
+:P107_s036 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.36 (Carriage of hazardous material)"@en ; dcterms:identifier "14 CFR 107.36" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s037 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.37 (Operation near aircraft; right-of-way rules)"@en ; dcterms:identifier "14 CFR 107.37" ; obo:BFO_0000176 :P107_0004001 ; obo:IAO_0000116 "Listed in 107.205 as subject to waiver (in whole or in part)."@en .
+:P107_s039 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.39 (Operation over human beings)"@en ; dcterms:identifier "14 CFR 107.39" ; obo:BFO_0000176 :P107_0004001 ; obo:IAO_0000116 "Listed in 107.205 as subject to waiver (in whole or in part)."@en .
+:P107_s041 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.41 (Operation in certain airspace)"@en ; dcterms:identifier "14 CFR 107.41" ; obo:BFO_0000176 :P107_0004001 ; obo:IAO_0000116 "Listed in 107.205 as subject to waiver (in whole or in part)."@en .
+:P107_s043 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.43 (Operation in the vicinity of airports)"@en ; dcterms:identifier "14 CFR 107.43" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s045 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.45 (Operation in prohibited or restricted areas)"@en ; dcterms:identifier "14 CFR 107.45" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s047 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.47 (Flight restrictions in the proximity of certain areas designated by notice to airmen)"@en ; dcterms:identifier "14 CFR 107.47" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s049 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.49 (Preflight familiarization, inspection, and actions for aircraft operation)"@en ; dcterms:identifier "14 CFR 107.49" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s051 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.51 (Operating limitations for small unmanned aircraft)"@en ; dcterms:identifier "14 CFR 107.51" ; obo:BFO_0000176 :P107_0004001 ; obo:IAO_0000116 "Listed in 107.205 as subject to waiver (in whole or in part)."@en .
+:P107_s052 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.52 (ATC transponder equipment prohibition)"@en ; dcterms:identifier "14 CFR 107.52" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s053 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.53 (Automatic Dependent Surveillance-Broadcast (ADS-B) Out prohibition)"@en ; dcterms:identifier "14 CFR 107.53" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s057 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.57 (Offenses involving alcohol or drugs)"@en ; dcterms:identifier "14 CFR 107.57" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s059 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.59 (Refusal to submit to an alcohol test or to furnish test results)"@en ; dcterms:identifier "14 CFR 107.59" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s061 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.61 (Eligibility)"@en ; dcterms:identifier "14 CFR 107.61" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s063 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.63 (Issuance of a remote pilot certificate with a small UAS rating)"@en ; dcterms:identifier "14 CFR 107.63" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s064 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.64 (Temporary certificate)"@en ; dcterms:identifier "14 CFR 107.64" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s065 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.65 (Aeronautical knowledge recency)"@en ; dcterms:identifier "14 CFR 107.65" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s067 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.67 (Knowledge tests: General procedures and passing grades)"@en ; dcterms:identifier "14 CFR 107.67" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s069 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.69 (Knowledge tests: Cheating or other unauthorized conduct)"@en ; dcterms:identifier "14 CFR 107.69" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s073 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.73 (Knowledge and training)"@en ; dcterms:identifier "14 CFR 107.73" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s074 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.74 (Training)"@en ; dcterms:identifier "14 CFR 107.74" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s077 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.77 (Change of name or address)"@en ; dcterms:identifier "14 CFR 107.77" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s079 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.79 (Voluntary surrender of certificate)"@en ; dcterms:identifier "14 CFR 107.79" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s100 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.100 (Applicability (subpart D))"@en ; dcterms:identifier "14 CFR 107.100" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s105 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.105 (Limitations on operations over human beings)"@en ; dcterms:identifier "14 CFR 107.105" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s110 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.110 (Category 1 operations)"@en ; dcterms:identifier "14 CFR 107.110" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s115 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.115 (Category 2 operations: Operating requirements)"@en ; dcterms:identifier "14 CFR 107.115" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s120 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.120 (Category 2 operations: Eligibility of small unmanned aircraft and other applicant requirements)"@en ; dcterms:identifier "14 CFR 107.120" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s125 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.125 (Category 3 operations: Operating requirements)"@en ; dcterms:identifier "14 CFR 107.125" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s130 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.130 (Category 3 operations: Eligibility of small unmanned aircraft and other applicant requirements)"@en ; dcterms:identifier "14 CFR 107.130" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s135 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.135 (Labeling by remote pilot in command for Category 2 and 3 operations)"@en ; dcterms:identifier "14 CFR 107.135" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s140 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.140 (Category 4 operations)"@en ; dcterms:identifier "14 CFR 107.140" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s145 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.145 (Operations over moving vehicles)"@en ; dcterms:identifier "14 CFR 107.145" ; obo:BFO_0000176 :P107_0004001 ; obo:IAO_0000116 "Listed in 107.205 as subject to waiver (in whole or in part)."@en .
+:P107_s150 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.150 (Variable mode and variable configuration of small unmanned aircraft)"@en ; dcterms:identifier "14 CFR 107.150" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s155 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.155 (Means of compliance)"@en ; dcterms:identifier "14 CFR 107.155" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s160 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.160 (Declaration of compliance)"@en ; dcterms:identifier "14 CFR 107.160" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s165 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.165 (Record retention)"@en ; dcterms:identifier "14 CFR 107.165" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s200 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.200 (Waiver policy and requirements)"@en ; dcterms:identifier "14 CFR 107.200" ; obo:BFO_0000176 :P107_0004001 .
+:P107_s205 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "14 CFR 107.205 (List of regulations subject to waiver)"@en ; dcterms:identifier "14 CFR 107.205" ; obo:BFO_0000176 :P107_0004001 .
+
+:P107_s005 a owl:NamedIndividual , lof:ODP001_0001005 ; rdfs:label "former 14 CFR 107.5 (Falsification, reproduction, or alteration)"@en ; dcterms:identifier "14 CFR 107.5" ; obo:IAO_0000116 "Repealed by the falsification final rule, 90 FR 42517, effective 3 November 2025, and succeeded by 14 CFR part 3, subpart D. Still cited at 107.160(d)(2)(ii)."@en .
+
+## Duties grounded in provisions (ODP-003 grounded in, hasValue)
+
+:P107_0001106 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s012 ] .
+:P107_0001107 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s015 ] .
+:P107_0001108 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s019 ] .
+:P107_0001109 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s031 ] .
+:P107_0001110 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s039 ] .
+:P107_0001111 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s041 ] .
+:P107_0001112 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s037 ] .
+:P107_0001113 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s051 ] .
+:P107_0001114 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s009 ] .
+:P107_0001115 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s007 ] .
+:P107_0001116 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s049 ] .
+:P107_0001117 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s029 ] .
+:P107_0001118 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s065 ] .
+:P107_0001119 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s077 ] .
+:P107_0001120 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s135 ] .
+:P107_0001121 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s120 ] .
+:P107_0001122 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s165 ] .
+:P107_0001123 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s200 ] .
+:P107_0001124 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s200 ] .
+:P107_0001125 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s160 ] .
+:P107_0001126 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s057 ] .
+:P107_0001127 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty lof:ODP003_0001101 ; owl:hasValue :P107_s007 ] .
+:P107_0001109 obo:IAO_0000116 "Waivable under 107.205; a certificate of waiver may relieve this duty."@en .
+:P107_0001110 obo:IAO_0000116 "Waivable under 107.205; a certificate of waiver may relieve this duty."@en .
+:P107_0001111 obo:IAO_0000116 "Waivable under 107.205; a certificate of waiver may relieve this duty."@en .
+:P107_0001112 obo:IAO_0000116 "Waivable under 107.205; a certificate of waiver may relieve this duty."@en .
+:P107_0001113 obo:IAO_0000116 "Waivable under 107.205; a certificate of waiver may relieve this duty."@en .
+:P107_0001117 obo:IAO_0000116 "Waivable under 107.205; a certificate of waiver may relieve this duty."@en .
+
+## Periods (ODP-005 compliance periods, encoded as datatype restrictions on the duty)
+
+:P107_0001114 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :P107_0003009 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:maxInclusive "10"^^xsd:decimal ] ) ] ] .
+:P107_0001118 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :P107_0003010 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:maxInclusive "24"^^xsd:decimal ] ) ] ] .
+:P107_0001119 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :P107_0003009 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:maxInclusive "30"^^xsd:decimal ] ) ] ] .
+:P107_0001028 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :P107_0003012 ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:minInclusive "30"^^xsd:decimal ] [ xsd:maxInclusive "30"^^xsd:decimal ] ) ] ] .
+
+## The citation of former 107.5(a) inside 107.160(d)(2)(ii)
+
+:P107_cite107_5a a owl:NamedIndividual , lof:ODP001_0001007 ; rdfs:label "citation of 14 CFR 107.5(a) in 14 CFR 107.160(d)(2)(ii)"@en ; obo:IAO_0000136 :P107_s005 ; dcterms:source "14 CFR 107.160(d)(2)(ii)" ; obo:IAO_0000116 "Dangling citation: 14 CFR 107.5(a) was repealed by 90 FR 42517 (effective 3 November 2025) and succeeded by 14 CFR part 3, subpart D, but 107.160(d)(2)(ii) still cites it as a ground for rescission."@en .
+:P107_s160 obo:BFO_0000178 :P107_cite107_5a .

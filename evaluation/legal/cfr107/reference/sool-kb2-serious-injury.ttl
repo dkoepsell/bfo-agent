@@ -1,0 +1,147 @@
+@prefix : <https://w3id.org/lof/p107/sool-kb2/> .
+@prefix sool: <http://davidkoepsell.com/sool#> .
+@prefix p107: <https://w3id.org/lof/p107/> .
+@prefix lof: <https://w3id.org/lof/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://w3id.org/lof/p107/sool-kb2.owl> a owl:Ontology ;
+  owl:imports <https://w3id.org/lof/p107.owl> ;
+  dcterms:title "SOoL K-B2 (Equivocation) at the Triggering Facts link: 'serious injury' in 14 CFR 107.9 and 49 CFR 830"@en ;
+  dcterms:creator "David R. Koepsell" ;
+  dcterms:description """One contradiction individual, typed by the SOoL kernel primitive K-B2 (Equivocation) and located at MLC Node 4 (Triggering Facts). The term 'serious injury' triggers two reporting duties for the same unmanned aircraft occurrence, one owed to the FAA (14 CFR 107.9) and one owed to the NTSB (49 CFR 830.5). The FAA reading (AIS Level 3 or higher, from AC 107-2A guidance) and the NTSB reading (the five criteria of 49 CFR 830.2) have different extensions. A witness individual, a closed forearm fracture coded AIS 2 with no extended hospitalization, is classified by the reasoner as an NTSB serious injury, and cannot consistently be an FAA serious injury. The defect is definitional (stratum B), not deontic: both duties can be complied with. Regulatory text as of 16 December 2026."""@en ;
+  rdfs:comment "Kernel IRIs are those of the canonical SOoL ontology (http://davidkoepsell.com/sool#, as in bfo-agent ontology/canonical/sool-canonical.owl). They are redeclared here so the file loads without that ontology. Typing follows the product construction of the Recognition Layer: kernel primitive x chain locus. Neither of the circulating 13-type legal lists names K-B2 at Triggering Facts; the nearest named type, Trigger Gap / Triggering Ambiguity, is K-A3 (underconstraint), which this is not: each definition is determinate, and they diverge."@en .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en .
+obo:IAO_0000116 a owl:AnnotationProperty ; rdfs:label "editor note"@en .
+
+#################### Canonical SOoL terms (redeclared) ####################
+
+sool:ContradictionType a owl:Class ; rdfs:label "contradiction type"@en ;
+  rdfs:subClassOf obo:BFO_0000031 ;
+  rdfs:isDefinedBy <http://davidkoepsell.com/sool> .
+
+sool:K_B2 a owl:Class ; rdfs:label "K-B2"@en ;
+  skos:prefLabel "Equivocation"@en ;
+  rdfs:subClassOf sool:ContradictionType ;
+  obo:IAO_0000115 "A definitional (stratum B) contradiction in which one item plays incompatible semantic or functional roles: a term, condition, or occupant doing double duty across conflicting contexts. Signature: a single element bound to two roles whose satisfaction conditions conflict."@en ;
+  rdfs:isDefinedBy <http://davidkoepsell.com/sool> .
+
+sool:TriggeringFacts a owl:Class ; rdfs:label "triggering facts"@en ;
+  obo:IAO_0000115 "MLC Node 4: the circumstances whose obtaining activates a norm."@en ;
+  rdfs:isDefinedBy <http://davidkoepsell.com/sool> .
+
+#################### Relations for typing a contradiction ####################
+
+:atLocus a owl:AnnotationProperty ; rdfs:label "at MLC locus"@en ;
+  obo:IAO_0000115 "Relates a contradiction (or a contradiction type) to the MLC node class at which it arises."@en .
+
+:bindsTerm a owl:ObjectProperty ; rdfs:label "binds term"@en ;
+  rdfs:domain sool:ContradictionType ; rdfs:range :LegalTerm ;
+  obo:IAO_0000115 "Relates an equivocation to the single term that is bound to two roles."@en .
+
+:readingOf a owl:ObjectProperty ; rdfs:label "reading of"@en ;
+  rdfs:domain :TermReading ; rdfs:range :LegalTerm ;
+  obo:IAO_0000115 "Relates a reading (a definition fixing a term's extension for some purpose) to the term it fixes."@en .
+
+:involvesReading a owl:ObjectProperty ; rdfs:label "involves reading"@en ;
+  rdfs:domain sool:ContradictionType ; rdfs:range :TermReading ;
+  obo:IAO_0000115 "Relates an equivocation to one of the readings whose extensions diverge."@en .
+
+:triggerOf a owl:ObjectProperty ; rdfs:label "trigger condition of"@en ;
+  rdfs:domain :TermReading ; rdfs:range lof:ODP001_0001005 ;
+  obo:IAO_0000115 "Relates a reading to a legal norm whose triggering condition the reading fixes (MLC Node 4)."@en .
+
+:fixedBy a owl:ObjectProperty ; rdfs:label "fixed by"@en ;
+  rdfs:domain :TermReading ; rdfs:range obo:BFO_0000031 ;
+  obo:IAO_0000115 "Relates a reading to the content (regulatory or guidance) that states it."@en .
+
+:hasWitness a owl:ObjectProperty ; rdfs:label "has witness"@en ;
+  rdfs:domain sool:ContradictionType ;
+  obo:IAO_0000115 "Relates a contradiction to an entity that falls under one reading and not the other, showing that the extensions diverge."@en .
+
+:hasDenotationClass a owl:AnnotationProperty ; rdfs:label "has denotation class"@en ;
+  obo:IAO_0000115 "Points from a reading to the OWL class that encodes its extension."@en .
+
+#################### Classes ####################
+
+:LegalTerm a owl:Class ; rdfs:label "legal term"@en ; rdfs:subClassOf lof:ODP001_0001007 ;
+  obo:IAO_0000115 "A legal designator that is a word or phrase used in legal content with a legally operative meaning."@en .
+
+:TermReading a owl:Class ; rdfs:label "term reading"@en ; rdfs:subClassOf obo:BFO_0000031 ;
+  obo:IAO_0000115 "A generically dependent continuant that fixes the extension of a legal term for the purposes of some legal content, whether stated in that content, in other legal content, or in non-binding guidance."@en .
+
+:AgencyGuidance a owl:Class ; rdfs:label "agency guidance"@en ; rdfs:subClassOf obo:BFO_0000031 ;
+  obo:IAO_0000115 "A generically dependent continuant issued by an agency to explain how it construes or applies legal content, without itself being legal content established by a legal act."@en ;
+  obo:IAO_0000116 "Deliberately not a subclass of lof legal content: an advisory circular does not bind."@en .
+
+:TriggerEquivocation a owl:Class ;
+  rdfs:label "trigger equivocation (K-B2 at Triggering Facts)"@en ;
+  obo:IAO_0000115 "An equivocation whose bound term fixes the triggering condition of two or more legal norms, under two or more readings with divergent extensions, at least one of which is witnessed."@en ;
+  :atLocus sool:TriggeringFacts ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+      sool:K_B2
+      [ a owl:Restriction ; owl:onProperty :bindsTerm ; owl:someValuesFrom :LegalTerm ]
+      [ a owl:Restriction ; owl:onProperty :involvesReading ; owl:minQualifiedCardinality "2"^^xsd:nonNegativeInteger ;
+        owl:onClass [ a owl:Restriction ; owl:onProperty :triggerOf ; owl:someValuesFrom lof:ODP001_0001005 ] ]
+      [ a owl:Restriction ; owl:onProperty :hasWitness ; owl:someValuesFrom owl:Thing ] ) ] .
+
+#################### The legal content ####################
+
+:cfr107_9 a owl:NamedIndividual , lof:ODP001_0001005 ; owl:sameAs p107:P107_s009 ;
+  rdfs:label "14 CFR 107.9 (safety event reporting to the FAA within 10 days)"@en .
+:cfr830_5 a owl:NamedIndividual , lof:ODP001_0001005 ;
+  rdfs:label "49 CFR 830.5 (immediate notification of the NTSB)"@en .
+:cfr830_2 a owl:NamedIndividual , lof:ODP001_0001006 ;
+  rdfs:label "49 CFR 830.2 (definitions: serious injury; unmanned aircraft accident)"@en .
+:ac107_2A a owl:NamedIndividual , :AgencyGuidance ;
+  rdfs:label "FAA Advisory Circular 107-2A, para. 4.4 (serious injury = AIS Level 3 or higher)"@en .
+:cfr107_3 a owl:NamedIndividual , lof:ODP001_0001006 ; owl:sameAs p107:P107_s003 ;
+  rdfs:label "14 CFR 107.3 (definitions; controls over 14 CFR 1.1 only)"@en ;
+  obo:IAO_0000116 "107.3 defines seven terms, not including 'serious injury'. Its priority clause reaches 14 CFR 1.1 only, so no precedence determination (LOF-ODP-006) relates the two readings."@en .
+
+:seriousInjury a owl:NamedIndividual , :LegalTerm ; rdfs:label "the term 'serious injury'"@en .
+
+:faaReading a owl:NamedIndividual , :TermReading ;
+  rdfs:label "FAA reading of 'serious injury' (AIS Level 3 or higher)"@en ;
+  :readingOf :seriousInjury ; :triggerOf :cfr107_9 ; :fixedBy :ac107_2A ;
+  :hasDenotationClass p107:P107_0001086 .
+
+:ntsbReading a owl:NamedIndividual , :TermReading ;
+  rdfs:label "NTSB reading of 'serious injury' (49 CFR 830.2 criteria)"@en ;
+  :readingOf :seriousInjury ; :triggerOf :cfr830_5 ; :fixedBy :cfr830_2 ;
+  :hasDenotationClass p107:P107_0001087 .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( :faaReading :ntsbReading ) .
+[] a owl:AllDifferent ; owl:distinctMembers ( :cfr107_9 :cfr830_5 ) .
+
+#################### The witness ####################
+
+:bystander a owl:NamedIndividual , p107:P107_0001012 ; rdfs:label "bystander struck in a fly-away"@en .
+
+:forearmFx a owl:NamedIndividual , p107:P107_0001082 ;
+  rdfs:label "closed forearm fracture, AIS 2, treated and released"@en ;
+  obo:BFO_0000176 :bystander ;
+  p107:P107_0003006 "2"^^xsd:decimal ;
+  p107:P107_0003007 "6"^^xsd:decimal ;
+  obo:IAO_0000116 "Inferred: NTSB serious injury (reportable bone fracture). Provably not an FAA serious injury: the DL query {forearmFx} and 'FAA serious injury' is unsatisfiable, because AIS level is functional and 2 < 3."@en .
+
+:flyaway a owl:NamedIndividual , p107:P107_0001064 ;
+  rdfs:label "fly-away during a Part 107 operation"@en ;
+  p107:P107_0002011 :forearmFx ;
+  obo:IAO_0000116 "Inferred: NTSB unmanned aircraft accident (immediate notification under 830.5). Not a 107.9 serious injury event, so no FAA report is due unless there was also a loss of consciousness or property damage over $500."@en .
+
+#################### The contradiction ####################
+
+:seriousInjuryEquivocation a owl:NamedIndividual , sool:K_B2 ;
+  rdfs:label "equivocation on 'serious injury' between 14 CFR 107.9 and 49 CFR 830.5"@en ;
+  :atLocus sool:TriggeringFacts ;
+  :bindsTerm :seriousInjury ;
+  :involvesReading :faaReading , :ntsbReading ;
+  :hasWitness :forearmFx ;
+  dcterms:source "14 CFR 107.3, 107.9; 49 CFR 830.2, 830.5; FAA AC 107-2A para. 4.4" ;
+  obo:IAO_0000116 """Kernel: K-B2 Equivocation (stratum B, definitional). Locus: MLC Node 4, Triggering Facts. Not K-A1: no assertion and its negation are jointly derivable, and both duties can be discharged. Not K-A3: each reading is determinate. Aggravating features for Contradiction Debt: (1) the FAA reading is fixed by non-binding guidance, so Node 2 of 107.9 is completed outside legal content; (2) no precedence determination relates the readings, since 107.3's priority clause reaches only 14 CFR 1.1 and the two readings belong to different agencies' content; (3) the divergence is known to the FAA, whose AC notes that NTSB regulations contain their own definitions, so it is a tolerated, not an accidental, equivocation."""@en .

@@ -472,9 +472,25 @@ def _proposer_extra_rules(claim: dict | None = None) -> str:
         legal = legal_drafting.claim_rules(claim)
     return "".join(
         block for block in (_coverage_extra_rules(), _recognition_extra_rules(),
-                            legal)
+                            legal, _stated_quantities(claim))
         if block
     )
+
+
+def _stated_quantities(claim: dict | None) -> str:
+    """SPEC-extraction-precision 4.1: the quantities the parser finds in the
+    claim's source text, shown to the proposer. PC-19 stays the check.
+    "" when the claim states none (prompt unchanged). Never raises."""
+    if not claim or not config.PROPOSER_STATED_QUANTITIES:
+        return ""
+    try:
+        from . import quantities
+        return quantities.stated_block(claim.get("source_quote") or "",
+                                       claim.get("source_sentence") or "",
+                                       claim.get("claim") or "")
+    except Exception:
+        log.exception("stated-quantities block failed")
+        return ""
 
 
 def _legal_pass(proposal, claim, mgr, faithful, session_id, job_id) -> tuple:
@@ -542,20 +558,74 @@ def _legal_prepare(mgr, claim) -> None:
         log.exception("legal kernel/act preparation failed")
 
 
+def _locate_claims(claims: list, chunk: str, chunk_locator: str) -> None:
+    """SPEC-extraction-precision 4.5: give each non-legal claim the locator
+    of the section its quote sits in (falling back to the chunk's starting
+    locator). Never raises; leaves claims untouched when the text has no
+    structure."""
+    try:
+        from . import text_structure
+        sections = text_structure.split_sections(chunk)
+        if not sections and not chunk_locator:
+            return
+        for c in claims:
+            if c.get("locator"):
+                continue
+            loc = text_structure.locate(c.get("source_quote") or "", chunk, sections,
+                                        default=chunk_locator)
+            if loc:
+                c["locator"] = loc
+    except Exception:
+        log.exception("locating claims failed")
+
+
+def _cross_reference_audit(units, act_id: str) -> dict:
+    """SPEC-extraction-precision 4.4 at extraction time: every internal
+    citation in the source with its status; the unit inventory is saved
+    next to the active ontology so committed claims' designators can be
+    marked dangling. Never raises."""
+    from . import cross_refs
+    try:
+        rep = cross_refs.audit(units)
+        try:
+            cross_refs.save_inventory(_get_manager().working_path, act_id, rep["inventory"])
+        except Exception:
+            log.exception("saving cross-reference inventory failed")
+        return {"n_citations": len(rep["citations"]), "dangling": rep["dangling"][:200]}
+    except Exception:
+        log.exception("cross-reference audit failed")
+        return {}
+
+
 def _legal_after_commit(mgr, proposal, claim) -> list[str]:
-    """Spec section 5 on a committed legal definition. Returns notes."""
+    """Spec section 5 on a committed legal definition, plus the claim's
+    internal citations as designators (SPEC-extraction-precision 4.4).
+    Returns notes."""
     from . import legal_kernel
+    notes: list[str] = []
+    minted = []
+    try:
+        from . import cross_refs
+        minted = cross_refs.record_designators(mgr, claim)
+        for c in minted:
+            if c["status"] in ("absent", "reserved", "repealed"):
+                notes.append(f"dangling-citation: '{c['text']}' in {c['cited_from']} cites a unit "
+                             f"that is {c['status']} (ODP-005)")
+    except Exception:
+        log.exception("recording designators failed")
     try:
         rec = legal_kernel.record_definition(mgr, proposal, claim)
     except Exception:
         log.exception("recording legal definition failed")
-        return []
+        return notes
     if not rec:
-        return []
+        if minted:
+            mgr.save()
+        return notes
     if rec["action"] == "scoped-senses":
-        return [f"scoped-definition: '{rec['class'].rsplit('#', 1)[-1]}' is defined differently "
+        return notes + [f"scoped-definition: '{rec['class'].rsplit('#', 1)[-1]}' is defined differently "
                 f"in {', '.join(rec['differs_from'])} and {rec['act_id']}; one sense per act"]
-    return [f"definition: {rec['action']} ({rec['act_id']} {rec['locator']})"]
+    return notes + [f"definition: {rec['action']} ({rec['act_id']} {rec['locator']})"]
 
 
 def _legal_on_complete(job_id: str) -> dict | None:
@@ -2619,9 +2689,19 @@ def create_app() -> Flask:
                 "n_units": len(units),
                 "structured": legal_source.has_structure(units),
                 "source_format": source_format,
+                "cross_references": _cross_reference_audit(units, act_id),
             }
         else:
             chunks = chunk_text(text, chunk_chars, overlap)
+            # SPEC-extraction-precision 4.5: heading-derived locators for
+            # any genre ("chap_3/sec_3.2", "prop_IP8").
+            try:
+                from . import text_structure
+                locs = text_structure.chunk_locators(text, chunks)
+                if any(locs):
+                    legal_meta = {"chunk_locators": locs}
+            except Exception:
+                log.exception("section locators failed")
         return jsonify(
             {
                 **legal_meta,
@@ -2683,6 +2763,7 @@ def create_app() -> Flask:
                         section=section, rejected_out=rejected)
                 else:
                     claims = extractor.extract_chunk(chunk, section=section)
+                    _locate_claims(claims, chunk, (body.get("locator") or "").strip())
                 for c in claims + rejected:
                     c["chunk_index"] = chunk_index
             except Exception as e:

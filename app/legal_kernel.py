@@ -330,6 +330,9 @@ def record_definition(mgr, proposal, claim: dict, language: str = "en") -> dict 
     definiens = claim.get("source_quote") or ""
     source_ref = " ".join(x for x in (act_source_url(act_id) or act_id, locator) if x)
     label = ent.label or claim.get("subject") or cls_iri.rsplit("#", 1)[-1]
+    # SPEC-extraction-precision 4.3: the definition keeps its source's tier.
+    from . import evidence
+    tier = evidence.tier_for_claim(claim)
 
     # The definition individual, part of the act's content (spec 5.1).
     if not _objects(mgr, LEGAL_DEFINITION, RDF_TYPE):
@@ -346,6 +349,8 @@ def record_definition(mgr, proposal, claim: dict, language: str = "en") -> dict 
     _put(mgr, def_iri, _working_meta("definiens"), _lit(definiens, language))
     _put(mgr, def_iri, _working_meta("definesTerm"), cls_iri)
     _put(mgr, def_iri, _working_meta("sourceLocator"), _lit(locator))
+    if tier:
+        _put(mgr, def_iri, _working_meta("evidenceTier"), _lit(tier))
     scope = claim.get("scope") or detect_scope(definiens)
     if scope:
         _put(mgr, def_iri, _working_meta("scope"), _lit(scope, language))
@@ -393,6 +398,9 @@ def record_definition(mgr, proposal, claim: dict, language: str = "en") -> dict 
         _put(mgr, cls_iri, _working_meta("definedIn"), _lit(act_id or "unscoped"))
         _put(mgr, cls_iri, _working_meta("definitionStatus"), _lit("verbatim"))
         _put(mgr, cls_iri, _working_meta("definitionLocator"), _lit(locator))
+        if tier:
+            _remove(mgr, cls_iri, _working_meta("evidenceTier"), None)
+            _put(mgr, cls_iri, _working_meta("evidenceTier"), _lit(tier))
         result["action"] = "defined"
     elif act_id in existing_sources or same:
         if act_id not in existing_sources:
@@ -403,22 +411,41 @@ def record_definition(mgr, proposal, claim: dict, language: str = "en") -> dict 
         # Spec 5.2: two acts, two definiens -> one scoped sense per act under
         # the shared class. The earlier definition stays where it is and is
         # also given its own sense, so each act's meaning is explicit.
+        # A sense from a lower evidence tier (guidance, a glossary) is scoped
+        # the same way, carrying its own tier, never the class's higher one.
+        prior_tier = next((str(t) for t in _objects(mgr, cls_iri, _working_meta("evidenceTier"))), None)
         senses = []
         for src in existing_sources:
             prior = next((str(d) for d in existing_defs), "")
-            senses.append(_scoped_sense(mgr, cls_iri, label, src, prior, None, language))
+            senses.append(_scoped_sense(mgr, cls_iri, label, src, prior, None, language,
+                                        tier=prior_tier))
         senses.append(_scoped_sense(mgr, cls_iri, label, act_id or "unscoped",
-                                    definiens, source_ref, language, act_title))
+                                    definiens, source_ref, language, act_title, tier=tier))
         _put(mgr, cls_iri, _working_meta("definedIn"), _lit(act_id or "unscoped"))
         _put(mgr, cls_iri, _working_meta("hasScopedSenses"), _lit("true"))
+        # The kernel types the pair: one term, two definiens from two
+        # sources, is K-B2 at the locus where the term does its work.
         result.update(action="scoped-senses", senses=senses,
-                      differs_from=existing_sources)
+                      differs_from=existing_sources, kernel_code="K-B2",
+                      tiers={"prior": prior_tier, "new": tier})
+        try:
+            from . import incoherence_ledger
+            incoherence_ledger.record_kernel_findings(Path(mgr.working_path), [{
+                "kernel_code": "K-B2", "rule": "scoped-senses", "locus": locator,
+                "term": label,
+                "detail": (f"'{label}' defined differently by {', '.join(existing_sources)}"
+                           f"{f' ({prior_tier})' if prior_tier else ''} and "
+                           f"{act_id or 'unscoped'}{f' ({tier})' if tier else ''}")}],
+                source="definitions")
+        except Exception:
+            pass
     mgr.save()
     return result
 
 
 def _scoped_sense(mgr, general_iri: str, label: str, act_id: str, definiens: str,
-                  source_ref: str | None, language: str, act_title: str = "") -> str:
+                  source_ref: str | None, language: str, act_title: str = "",
+                  tier: str | None = None) -> str:
     base = general_iri.rsplit("#", 1)[-1]
     sense = _working(f"{base}_{_slug(act_id)}")
     if _objects(mgr, sense, RDF_TYPE):
@@ -432,6 +459,8 @@ def _scoped_sense(mgr, general_iri: str, label: str, act_id: str, definiens: str
          _lit(source_ref or (act_source_url(act_id) or act_id)))
     _put(mgr, sense, _working_meta("definedIn"), _lit(act_id))
     _put(mgr, sense, _working_meta("scopedSenseOf"), general_iri)
+    if tier:
+        _put(mgr, sense, _working_meta("evidenceTier"), _lit(tier))
     return sense
 
 

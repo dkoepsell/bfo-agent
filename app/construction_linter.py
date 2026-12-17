@@ -771,6 +771,121 @@ def _existing_classes(manager) -> tuple[list[dict], set[str]]:
 # ---------------------------------------------------------------------------
 # Top-level entry point.
 # ---------------------------------------------------------------------------
+_DEFINES = re.compile(r"^\W*(?:the term\s+)?[\"'“‘]?(?P<term>[^\"'”’]{2,80}?)[\"'”’]?\s*"
+                      r"(?:,[^,]{0,60},\s*)?(?:means|shall mean|is defined as|refers to|denotes|"
+                      r"is the name (?:given )?(?:to|for)|is called)\b", re.I)
+
+
+def _norm_term(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", re.sub(r"([a-z])([A-Z])", r"\1 \2", s or "").lower()).strip()
+
+
+def _check_quantities(proposal) -> list[Violation]:
+    """PC-19: every bounded quantity in a source span ("less than 55 pounds",
+    "not exceeding 4 g", "at least 18 years") is encoded as a quantity
+    constraint somewhere in the proposal, so no bound stays in prose."""
+    from . import quantities
+    encoded = []
+    for e in proposal.entities:
+        for qc in getattr(e, "quantity_constraints", []) or []:
+            unit = quantities._unit_for(qc.unit) or qc.unit
+            encoded.append((qc.value, unit))
+            if qc.value_high is not None:
+                encoded.append((qc.value_high, unit))
+    out, seen = [], set()
+    for e in proposal.entities:
+        span = getattr(e, "source_span", None) or ""
+        for q in quantities.unencoded(span, encoded, bounded_only=True):
+            key = (q.value, q.unit)
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(Violation(
+                rule="PC-19", offending_term=q.span,
+                suggested_rewrite=(f"add a quantity_constraints entry on the class this bound "
+                                   f"constrains: comparator '{q.comparator}', value {q.value:g}"
+                                   + (f" to {q.value_high:g}" if q.value_high is not None else "")
+                                   + f", unit '{q.unit}', quality = the measured attribute"),
+                detail="bounded quantity in the source span left in prose"))
+    return out
+
+
+def _check_defined(proposal) -> list[Violation]:
+    """PC-20: a span of the form "<term> means ..." (or "is defined as",
+    "refers to", "denotes") gives necessary and sufficient conditions, so the
+    class it defines must be written as a defined class (``defined: true``)."""
+    out = []
+    for e in proposal.entities:
+        if e.kind != "class" or getattr(e, "defined", False):
+            continue
+        m = _DEFINES.search(getattr(e, "source_span", None) or "")
+        if not m:
+            continue
+        term = _norm_term(m.group("term"))
+        if term and term in (_norm_term(e.label), _norm_term(_local(e.iri_suggestion or ""))):
+            out.append(Violation(
+                rule="PC-20", offending_term=e.label,
+                suggested_rewrite="set defined: true and give the differentia as relations or "
+                                  "quantity_constraints on this class, so the definition becomes "
+                                  "an equivalence the reasoner can classify with",
+                detail="definitional span written as a primitive class"))
+    return out
+
+
+_INTRODUCES = re.compile(
+    r"(?:\(\s*(?:hereinafter(?: referred to as)?|hereafter|the|or)?\s*[\"'“‘]?(?P<a>[^()\"'”’]{1,60}?)[\"'”’]?\s*\)"
+    r"|(?:also (?:called|known as)|referred to as|hereinafter)\s+[\"'“‘]?(?P<b>[\w \-]{1,60}?)[\"'”’]?(?=[,.;:)]|$)"
+    r"|[\"'“‘](?P<c>[^\"'”’]{1,60})[\"'”’])", re.I)
+
+
+def _stem(s: str) -> str:
+    """Normalised term with a trailing plural 's' dropped from each word."""
+    return " ".join(re.sub(r"(?<=[a-z]{3})(?:es|s)$", "", w) for w in _norm_term(s).split())
+
+
+def _span_mentions(span: str, names: list[str]) -> bool:
+    text = f" {_stem(span)} "
+    return any(n and f" {n} " in text for n in (_stem(x) for x in names))
+
+
+def _check_attribution(proposal) -> list[Violation]:
+    """PC-21: a class whose definition is credited to a source passage must be
+    named in that passage (its label, local name, or a synonym the passage
+    introduces in parentheses or quotes). Checked when the class is marked
+    ``defined`` or the passage is itself a definition ("<term> means ..."):
+    a definitional passage that defines a *different* term is the
+    misattribution this rule exists to catch (a term credited to a section
+    that does not define it)."""
+    out = []
+    for e in proposal.entities:
+        if e.kind != "class" or not getattr(e, "definition", None):
+            continue
+        span = getattr(e, "source_span", None) or ""
+        if len(span.split()) < 3:
+            continue
+        m = _DEFINES.search(span)
+        if not (getattr(e, "defined", False) or m):
+            continue
+        names = [e.label, _local(e.iri_suggestion or "")]
+        names += [x for mm in _INTRODUCES.finditer(span)
+                  for x in (mm.group("a"), mm.group("b"), mm.group("c")) if x]
+        if _span_mentions(span, names[:2]):
+            continue
+        # a synonym the span introduces counts only if it is this term
+        if any(_stem(x) == _stem(e.label) for x in names[2:]):
+            continue
+        defined_there = _norm_term(m.group("term")) if m else ""
+        out.append(Violation(
+            rule="PC-21", offending_term=e.label,
+            suggested_rewrite=("quote the passage that defines the term: the cited span does not "
+                               f"mention '{e.label}'"
+                               + (f" (it defines '{defined_there}')" if defined_there else "")
+                               + "; if the source never defines it, set definition_status "
+                                 "'absent-in-source' instead of crediting this passage"),
+            detail="definition attributed to a passage that does not state the term"))
+    return out
+
+
 def lint(proposal, strict_closed_vocab: bool = False,
          chain_active: bool = False, manager=None,
          fidelity: str = "curated") -> LintReport:
@@ -850,6 +965,22 @@ def lint(proposal, strict_closed_vocab: bool = False,
         v = _check_relation_class_target(rel)
         if v is not None:
             report.violations.append(v)
+
+    # PC-19 / PC-20: measured bounds and definitions reach the OWL (any genre).
+    if config.QS_REQUIRE_QUANTITIES:
+        report.violations.extend(_check_quantities(proposal))
+    if config.QS_REQUIRE_DEFINED_CLASSES:
+        report.violations.extend(_check_defined(proposal))
+    # PC-21: a definition credited to a passage that does not state the term.
+    # A violation (retry) in curated mode; evidence only in faithful mode.
+    if config.QS_REQUIRE_ATTRIBUTION:
+        for v in _check_attribution(proposal):
+            if fidelity == "faithful":
+                report.findings.append(Finding(
+                    rule="PC-21", kernel_code="", locus="attribution",
+                    term=v.offending_term, detail=v.detail))
+            else:
+                report.violations.append(v)
 
     # PC-16: category-triad warning, recorded not rejected.
     report.findings.extend(_check_triads(proposal))

@@ -1,0 +1,813 @@
+{
+ "_about": "Legal-precision gold for scripts/precision_scorecard.py, built by build_gold.py. Curated lists live in build_gold.py.",
+ "act": {
+  "id": "14 CFR 107",
+  "title": "Small Unmanned Aircraft Systems",
+  "kind": "regulation"
+ },
+ "provisions": [
+  {
+   "id": "14 CFR 107.1",
+   "title": "Applicability",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.2",
+   "title": "Applicability of certification procedures for products and articles",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.3",
+   "title": "Definitions",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.5",
+   "title": "former 14 CFR 107.5 (Falsification, reproduction, or alteration)",
+   "status": "repealed"
+  },
+  {
+   "id": "14 CFR 107.7",
+   "title": "Inspection, testing, and demonstration of compliance",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.9",
+   "title": "Safety event reporting",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.11",
+   "title": "Applicability (subpart B)",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.12",
+   "title": "Requirement for a remote pilot certificate with a small UAS rating",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.13",
+   "title": "Registration",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.15",
+   "title": "Condition for safe operation",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.17",
+   "title": "Medical condition",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.19",
+   "title": "Remote pilot in command",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.23",
+   "title": "Hazardous operation",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.25",
+   "title": "Operation from a moving vehicle or aircraft",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.27",
+   "title": "Alcohol or drugs",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.29",
+   "title": "Operation at night",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.31",
+   "title": "Visual line of sight aircraft operation",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.33",
+   "title": "Visual observer",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.35",
+   "title": "Operation of multiple small unmanned aircraft",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.36",
+   "title": "Carriage of hazardous material",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.37",
+   "title": "Operation near aircraft; right-of-way rules",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.39",
+   "title": "Operation over human beings",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.41",
+   "title": "Operation in certain airspace",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.43",
+   "title": "Operation in the vicinity of airports",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.45",
+   "title": "Operation in prohibited or restricted areas",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.47",
+   "title": "Flight restrictions in the proximity of certain areas designated by notice to airmen",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.49",
+   "title": "Preflight familiarization, inspection, and actions for aircraft operation",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.51",
+   "title": "Operating limitations for small unmanned aircraft",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.52",
+   "title": "ATC transponder equipment prohibition",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.53",
+   "title": "Automatic Dependent Surveillance-Broadcast (ADS-B) Out prohibition",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.57",
+   "title": "Offenses involving alcohol or drugs",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.59",
+   "title": "Refusal to submit to an alcohol test or to furnish test results",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.61",
+   "title": "Eligibility",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.63",
+   "title": "Issuance of a remote pilot certificate with a small UAS rating",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.64",
+   "title": "Temporary certificate",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.65",
+   "title": "Aeronautical knowledge recency",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.67",
+   "title": "Knowledge tests: General procedures and passing grades",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.69",
+   "title": "Knowledge tests: Cheating or other unauthorized conduct",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.73",
+   "title": "Knowledge and training",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.74",
+   "title": "Training",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.77",
+   "title": "Change of name or address",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.79",
+   "title": "Voluntary surrender of certificate",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.100",
+   "title": "Applicability (subpart D)",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.105",
+   "title": "Limitations on operations over human beings",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.110",
+   "title": "Category 1 operations",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.115",
+   "title": "Category 2 operations: Operating requirements",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.120",
+   "title": "Category 2 operations: Eligibility of small unmanned aircraft and other applicant requirements",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.125",
+   "title": "Category 3 operations: Operating requirements",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.130",
+   "title": "Category 3 operations: Eligibility of small unmanned aircraft and other applicant requirements",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.135",
+   "title": "Labeling by remote pilot in command for Category 2 and 3 operations",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.140",
+   "title": "Category 4 operations",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.145",
+   "title": "Operations over moving vehicles",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.150",
+   "title": "Variable mode and variable configuration of small unmanned aircraft",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.155",
+   "title": "Means of compliance",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.160",
+   "title": "Declaration of compliance",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.165",
+   "title": "Record retention",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.200",
+   "title": "Waiver policy and requirements",
+   "status": "in force"
+  },
+  {
+   "id": "14 CFR 107.205",
+   "title": "List of regulations subject to waiver",
+   "status": "in force"
+  }
+ ],
+ "definitions": [
+  {
+   "term": "control station",
+   "source": "14 CFR 107.3",
+   "form": "means"
+  },
+  {
+   "term": "corrective lenses",
+   "source": "14 CFR 107.3",
+   "form": "means"
+  },
+  {
+   "term": "declaration of compliance",
+   "source": "14 CFR 107.3",
+   "form": "means"
+  },
+  {
+   "term": "small unmanned aircraft",
+   "source": "14 CFR 107.3",
+   "form": "means",
+   "equivalence": true
+  },
+  {
+   "term": "small unmanned aircraft system",
+   "source": "14 CFR 107.3",
+   "form": "means"
+  },
+  {
+   "term": "unmanned aircraft",
+   "source": "14 CFR 107.3",
+   "form": "means"
+  },
+  {
+   "term": "visual observer",
+   "source": "14 CFR 107.3",
+   "form": "means"
+  },
+  {
+   "term": "civil twilight",
+   "source": "14 CFR 107.29(c)",
+   "form": "means"
+  },
+  {
+   "term": "night",
+   "source": "14 CFR 1.1",
+   "form": "means",
+   "note": "defined outside Part 107"
+  },
+  {
+   "term": "serious injury",
+   "source": "undefined",
+   "note": "Part 107 uses the term (107.9) without defining it; AIS Level 3 comes from AC 107-2A, which is guidance. 49 CFR 830.2 defines it differently."
+  }
+ ],
+ "numeric_limits": [
+  {
+   "term": "small unmanned aircraft",
+   "quality": "takeoff weight",
+   "comparator": "lt",
+   "value": 55,
+   "unit": "pound",
+   "section": "14 CFR 107.3"
+  },
+  {
+   "term": "Category 1 eligible small unmanned aircraft",
+   "quality": "takeoff weight",
+   "comparator": "le",
+   "value": 0.55,
+   "unit": "pound",
+   "section": "14 CFR 107.110(a)(1)"
+  },
+  {
+   "term": "Category 2 eligible small unmanned aircraft",
+   "quality": "impact energy transfer",
+   "comparator": "le",
+   "value": 11,
+   "unit": "foot-pound",
+   "section": "14 CFR 107.120(a)(1)"
+  },
+  {
+   "term": "Category 3 eligible small unmanned aircraft",
+   "quality": "impact energy transfer",
+   "comparator": "le",
+   "value": 25,
+   "unit": "foot-pound",
+   "section": "14 CFR 107.130(a)(1)"
+  },
+  {
+   "term": "operating limitations",
+   "quality": "groundspeed",
+   "comparator": "le",
+   "value": 87,
+   "unit": "knot",
+   "section": "14 CFR 107.51(a)"
+  },
+  {
+   "term": "operating limitations",
+   "quality": "altitude above ground level",
+   "comparator": "le",
+   "value": 400,
+   "unit": "foot",
+   "section": "14 CFR 107.51(b)"
+  },
+  {
+   "term": "operating limitations",
+   "quality": "flight visibility",
+   "comparator": "ge",
+   "value": 3,
+   "unit": "statute mile",
+   "section": "14 CFR 107.51(c)"
+  },
+  {
+   "term": "operating limitations",
+   "quality": "vertical distance below cloud",
+   "comparator": "ge",
+   "value": 500,
+   "unit": "foot",
+   "section": "14 CFR 107.51(d)(1)"
+  },
+  {
+   "term": "operating limitations",
+   "quality": "horizontal distance from cloud",
+   "comparator": "ge",
+   "value": 2000,
+   "unit": "foot",
+   "section": "14 CFR 107.51(d)(2)"
+  },
+  {
+   "term": "anti-collision lighting",
+   "quality": "visibility",
+   "comparator": "ge",
+   "value": 3,
+   "unit": "statute mile",
+   "section": "14 CFR 107.29(a)(2)"
+  },
+  {
+   "term": "safety event reporting",
+   "quality": "reporting period",
+   "comparator": "le",
+   "value": 10,
+   "unit": "calendar day",
+   "section": "14 CFR 107.9"
+  },
+  {
+   "term": "reportable property damage",
+   "quality": "repair cost or fair market value",
+   "comparator": "gt",
+   "value": 500,
+   "unit": "US dollar",
+   "section": "14 CFR 107.9(b)"
+  },
+  {
+   "term": "aeronautical knowledge recency",
+   "quality": "recency period",
+   "comparator": "le",
+   "value": 24,
+   "unit": "calendar month",
+   "section": "14 CFR 107.65"
+  },
+  {
+   "term": "change of address",
+   "quality": "notification period",
+   "comparator": "le",
+   "value": 30,
+   "unit": "day",
+   "section": "14 CFR 107.77(c)"
+  },
+  {
+   "term": "remote pilot certificate eligibility",
+   "quality": "age",
+   "comparator": "ge",
+   "value": 16,
+   "unit": "year",
+   "section": "14 CFR 107.61(a)"
+  },
+  {
+   "term": "civil twilight",
+   "quality": "duration before sunrise or after sunset",
+   "comparator": "eq",
+   "value": 30,
+   "unit": "minute",
+   "section": "14 CFR 107.29(c)"
+  }
+ ],
+ "equivalences": [
+  "small unmanned aircraft",
+  "Category 1 eligible small unmanned aircraft",
+  "Category 2 eligible small unmanned aircraft",
+  "Category 3 eligible small unmanned aircraft",
+  "Category 4 eligible small unmanned aircraft",
+  "night operation",
+  "civil twilight operation",
+  "operation over human beings",
+  "beyond visual line of sight operation",
+  "operation in controlled airspace",
+  "operation from a moving vehicle"
+ ],
+ "positions": [
+  {
+   "label": "duty not to continue unsafe flight",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.15",
+   "source": "14 CFR 107.15(b)"
+  },
+  {
+   "label": "duty not to operate over unprotected people",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.39",
+   "source": "14 CFR 107.39"
+  },
+  {
+   "label": "duty to comply with waiver conditions",
+   "kind": "duty",
+   "holder_role": "certificate of waiver holder role",
+   "grounded_in": "14 CFR 107.200",
+   "source": "14 CFR 107.200(c)"
+  },
+  {
+   "label": "duty to contain hazard on loss of control",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.19",
+   "source": "14 CFR 107.19(c)"
+  },
+  {
+   "label": "duty to hold a remote pilot certificate",
+   "kind": "duty",
+   "holder_role": "person manipulating the controls role",
+   "grounded_in": "14 CFR 107.12",
+   "source": "14 CFR 107.12"
+  },
+  {
+   "label": "duty to light the aircraft at night and civil twilight",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.29",
+   "source": "14 CFR 107.29"
+  },
+  {
+   "label": "duty to maintain aeronautical knowledge recency",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.65",
+   "source": "14 CFR 107.65"
+  },
+  {
+   "label": "duty to maintain product support and notification",
+   "kind": "duty",
+   "holder_role": "declaration of compliance holder role",
+   "grounded_in": "14 CFR 107.120",
+   "source": "14 CFR 107.120(b)(3), 107.130(b)(3)"
+  },
+  {
+   "label": "duty to maintain visual line of sight",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.31",
+   "source": "14 CFR 107.31"
+  },
+  {
+   "label": "duty to observe operating limitations",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.51",
+   "source": "14 CFR 107.51"
+  },
+  {
+   "label": "duty to obtain ATC authorization",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.41",
+   "source": "14 CFR 107.41"
+  },
+  {
+   "label": "duty to perform preflight actions",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.49",
+   "source": "14 CFR 107.49"
+  },
+  {
+   "label": "duty to present certificate and records",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.7",
+   "source": "14 CFR 107.7(a)"
+  },
+  {
+   "label": "duty to relabel before flight over people",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.135",
+   "source": "14 CFR 107.135"
+  },
+  {
+   "label": "duty to report a safety event",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.9",
+   "source": "14 CFR 107.9"
+  },
+  {
+   "label": "duty to report change of address",
+   "kind": "duty",
+   "holder_role": "remote pilot certificate holder role",
+   "grounded_in": "14 CFR 107.77",
+   "source": "14 CFR 107.77(c)"
+  },
+  {
+   "label": "duty to retain compliance records",
+   "kind": "duty",
+   "holder_role": "declaration of compliance holder role",
+   "grounded_in": "14 CFR 107.165",
+   "source": "14 CFR 107.165"
+  },
+  {
+   "label": "duty to yield right of way",
+   "kind": "duty",
+   "holder_role": "remote pilot in command role",
+   "grounded_in": "14 CFR 107.37",
+   "source": "14 CFR 107.37"
+  },
+  {
+   "label": "power to deny, suspend, or revoke for drug or alcohol offenses",
+   "kind": "power",
+   "holder_role": "FAA Administrator office role",
+   "grounded_in": "14 CFR 107.57",
+   "source": "14 CFR 107.57, 107.59"
+  },
+  {
+   "label": "power to inspect and test",
+   "kind": "power",
+   "holder_role": "FAA Administrator office role",
+   "grounded_in": "14 CFR 107.7",
+   "source": "14 CFR 107.7(b), (c)"
+  },
+  {
+   "label": "power to rescind a declaration of compliance",
+   "kind": "power",
+   "holder_role": "FAA Administrator office role",
+   "grounded_in": "14 CFR 107.160",
+   "source": "14 CFR 107.160(d)"
+  },
+  {
+   "label": "power to waive Part 107 requirements",
+   "kind": "power",
+   "holder_role": "FAA Administrator office role",
+   "grounded_in": "14 CFR 107.200",
+   "source": "14 CFR 107.200, 107.205"
+  }
+ ],
+ "roles": [
+  "remote pilot in command role",
+  "person manipulating the controls role",
+  "visual observer role",
+  "remote pilot certificate holder role",
+  "small UAS owner role",
+  "small UAS operator role",
+  "declaration of compliance holder role",
+  "certificate of waiver holder role"
+ ],
+ "acts": [
+  "RPIC designation act",
+  "remote pilot certificate issuance",
+  "certificate surrender",
+  "certificate suspension or revocation",
+  "declaration of compliance submission",
+  "declaration of compliance acceptance",
+  "declaration of compliance rescission",
+  "waiver issuance",
+  "ATC authorization grant",
+  "safety event report submission"
+ ],
+ "cross_references": [
+  {
+   "from": "14 CFR 107.160(d)(2)(ii)",
+   "cites": "14 CFR 107.5(a)",
+   "status": "repealed",
+   "by": "90 FR 42517 (effective 3 Nov 2025)",
+   "successor": "14 CFR part 3, subpart D",
+   "expect": "flagged as a citation to content not in force"
+  },
+  {
+   "from": "14 CFR 107.3",
+   "cites": "14 CFR 1.1",
+   "status": "in force",
+   "expect": "resolved; priority clause recorded (107.3 controls over 1.1 for this part)"
+  }
+ ],
+ "competency": [
+  {
+   "id": "CQ1",
+   "question": "Is a 2.0 lb unmanned aircraft a small unmanned aircraft?",
+   "individual": {
+    "type": "unmanned aircraft",
+    "quality": {
+     "type": "takeoff weight",
+     "value": 2.0,
+     "unit": "pound"
+    }
+   },
+   "expect": {
+    "small unmanned aircraft": true
+   }
+  },
+  {
+   "id": "CQ2",
+   "question": "Is a 60 lb unmanned aircraft a small unmanned aircraft?",
+   "individual": {
+    "type": "unmanned aircraft",
+    "quality": {
+     "type": "takeoff weight",
+     "value": 60,
+     "unit": "pound"
+    }
+   },
+   "expect": {
+    "small unmanned aircraft": false
+   }
+  },
+  {
+   "id": "CQ3",
+   "question": "Is a flight that occurs during night a night operation?",
+   "individual": {
+    "type": "small UAS flight operation",
+    "relation": {
+     "label": "occurs during",
+     "filler_type": "night"
+    }
+   },
+   "expect": {
+    "night operation": true
+   }
+  },
+  {
+   "id": "CQ4",
+   "question": "Can one operation be both VLOS and BVLOS?",
+   "individual": {
+    "types": [
+     "visual line of sight operation",
+     "beyond visual line of sight operation"
+    ]
+   },
+   "expect": {
+    "_inconsistent": true
+   }
+  }
+ ],
+ "contradictions": [
+  {
+   "id": "KB2-serious-injury",
+   "kernel": "K-B2",
+   "locus": "Triggering facts (MLC node 4)",
+   "term": "serious injury",
+   "between": [
+    "14 CFR 107.9",
+    "49 CFR 830.5"
+   ],
+   "readings": {
+    "FAA": "AIS Level 3 or higher (AC 107-2A, guidance)",
+    "NTSB": "49 CFR 830.2, five criteria"
+   },
+   "witness": "closed forearm fracture, AIS 2, not hospitalized beyond 48 h",
+   "requires_sources": [
+    "14cfr107",
+    "49cfr830_2",
+    "49cfr830_5"
+   ]
+  }
+ ],
+ "aliases": {
+  "small unmanned aircraft": [
+   "small UA",
+   "small drone"
+  ],
+  "unmanned aircraft": [
+   "UA",
+   "drone",
+   "unmanned aerial vehicle"
+  ],
+  "small unmanned aircraft system": [
+   "small UAS",
+   "sUAS"
+  ],
+  "remote pilot in command role": [
+   "remote pilot in command",
+   "RPIC"
+  ],
+  "person manipulating the controls role": [
+   "person manipulating the controls"
+  ],
+  "visual observer role": [
+   "visual observer"
+  ],
+  "small UAS flight operation": [
+   "small UAS operation",
+   "operation of a small unmanned aircraft"
+  ],
+  "visual line of sight operation": [
+   "visual line of sight aircraft operation"
+  ],
+  "remote pilot certificate with a small UAS rating": [
+   "remote pilot certificate"
+  ],
+  "certificate of waiver": [
+   "waiver"
+  ],
+  "declaration of compliance": [
+   "DOC"
+  ]
+ }
+}
