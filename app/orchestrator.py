@@ -2767,6 +2767,7 @@ def create_app() -> Flask:
                 for c in claims + rejected:
                     c["chunk_index"] = chunk_index
             except Exception as e:
+                log.exception("extraction failed for chunk %s", chunk_index)
                 return jsonify({"error": f"extraction failed: {e}"}), 500
 
         norm_tuples = []

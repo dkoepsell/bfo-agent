@@ -6,6 +6,7 @@ and chunking behavior.
 """
 from __future__ import annotations
 
+import logging
 import json
 import re
 import time
@@ -14,6 +15,8 @@ from typing import Optional
 from anthropic import Anthropic
 
 from .config import ANTHROPIC_API_KEY, ANTHROPIC_EXTRACTOR_MODEL, require_api_key
+
+log = logging.getLogger(__name__)
 
 
 EXTRACTION_SYSTEM = (
@@ -281,6 +284,20 @@ def chunk_text(text: str, chunk_chars: int = 8000, overlap: int = 400) -> list[s
 
 
 # -------------------------------------------------------------- extraction
+def _parallel(fns: list) -> list:
+    """Run the halves of a split chunk concurrently, results in order."""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=len(fns) or 1) as pool:
+        return [f.result() for f in [pool.submit(fn) for fn in fns]]
+
+
+def _find_all(s: str, sub: str):
+    i = s.find(sub)
+    while i >= 0:
+        yield i
+        i = s.find(sub, i + 1)
+
+
 def _extract_json(text: str) -> dict:
     text = text.strip()
     if text.startswith("```"):
@@ -324,6 +341,11 @@ class ClaimExtractor:
             messages=[{"role": "user", "content": prompt}],
         )
         self._record_usage(resp)
+        if getattr(resp, "stop_reason", None) == "max_tokens" and len(passage) > self.MIN_SPLIT_CHARS:
+            log.warning("extraction hit max_tokens on a %d-char chunk; splitting", len(passage))
+            results = _parallel([(lambda part=part: self.extract_chunk(part, section=section))
+                                 for part, _ in self._halves(passage, False)])
+            return [c for res in results for c in res]
         text = "".join(b.text for b in resp.content if getattr(b, "text", None)).strip()
         data = _extract_json(text)
         claims = data.get("claims", [])
@@ -357,6 +379,51 @@ class ClaimExtractor:
             out.append(claim)
         return out
 
+    # A response cut off at max_tokens is truncated JSON: unparseable, so the
+    # whole chunk's claims were lost (HTTP 500). Instead the passage is split
+    # in half (on heading boundaries for legal text) and each half extracted,
+    # down to this many characters; below it the parse error is raised.
+    MIN_SPLIT_CHARS = 1500
+
+    def _halves(self, passage: str, legal: bool, locator: str = "") -> list[tuple[str, str]]:
+        """Two exact slices of ``passage``, cut near the middle, with their
+        starting locators. Legal text is cut at the heading boundary nearest
+        the middle (if one lies in the middle half); otherwise at the
+        paragraph or sentence break nearest the middle."""
+        n = len(passage)
+        mid = n // 2
+        if legal:
+            from . import legal_source as ls
+            pieces = ls.chunk_units(passage, max(500, n // 8))
+            cands = [(abs(p["offset"] - mid), p["offset"], p.get("locator") or locator)
+                     for p in pieces[1:] if n // 4 <= p["offset"] <= 3 * n // 4]
+            if cands:
+                _, cut, loc_b = min(cands)
+                # Text before a chunk's first heading is labelled as a recital
+                # by chunk_units; a split half inherits the chunk's own locator
+                # instead, so its claims are never demoted to recitals.
+                if not loc_b or loc_b.startswith("rec_"):
+                    loc_b = locator
+                return [(passage[:cut], locator), (passage[cut:], loc_b)]
+        window = passage[n // 4: 3 * n // 4]
+        cut = -1
+        for sep in ("\n\n", "\n", ". "):
+            hits = [m + n // 4 + len(sep) for m in _find_all(window, sep)]
+            if hits:
+                cut = min(hits, key=lambda h: abs(h - mid))
+                break
+        if cut <= 0:
+            cut = mid
+        loc_b = locator
+        if legal:
+            from . import legal_source as ls
+            unit = ls.locate(passage[cut:cut + 200].strip()[:120], ls.split_units(
+                passage, initial_locator=locator)) if passage[cut:].strip() else None
+            loc_b = getattr(unit, "locator", None) or locator
+            if loc_b.startswith("rec_"):
+                loc_b = locator
+        return [(passage[:cut], locator), (passage[cut:], loc_b)]
+
     def extract_legal_chunk(self, passage: str, genre: str = "legislation",
                             act_id: str = "", act_title: str = "",
                             locator: str = "", section: str = "",
@@ -386,6 +453,20 @@ class ClaimExtractor:
             messages=[{"role": "user", "content": prompt}],
         )
         self._record_usage(resp)
+        if getattr(resp, "stop_reason", None) == "max_tokens" and len(passage) > self.MIN_SPLIT_CHARS:
+            log.warning("legal extraction hit max_tokens on a %d-char chunk (%s); splitting",
+                        len(passage), locator or "no locator")
+            halves = self._halves(passage, True, locator)
+            rejs: list[list] = [[] for _ in halves]
+            results = _parallel([
+                (lambda part=part, loc=loc, r=r: self.extract_legal_chunk(
+                    part, genre=genre, act_id=act_id, act_title=act_title, locator=loc,
+                    section=section, rejected_out=r))
+                for (part, loc), r in zip(halves, rejs)])
+            if rejected_out is not None:
+                for r in rejs:
+                    rejected_out.extend(r)
+            return [c for res in results for c in res]
         text = "".join(b.text for b in resp.content if getattr(b, "text", None)).strip()
         data = _extract_json(text)
         units = ls.split_units(passage, act_id=act_id, act_title=act_title,
