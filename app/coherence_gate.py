@@ -200,6 +200,23 @@ def _lint_check_with_resolution(
     )
 
 
+def _role_conflation(proposal, result, manager) -> list[str]:
+    """Terms whose role/bearer conflation explains ``result`` (empty when
+    none, or when the check is off). Never raises into the gate."""
+    from . import config
+    if not getattr(config, "QS_REQUIRE_ROLE_DISCIPLINE", True):
+        return []
+    try:
+        from . import role_discipline
+        rules = {v.get("rule") for v in (result.violations or [])}
+        if result.tier == GateTier.CONSTRUCTION and "PC-24" not in rules:
+            return []
+        return role_discipline.conflation(proposal, result, manager)
+    except Exception:  # noqa: BLE001
+        log.exception("role/bearer conflation check failed")
+        return []
+
+
 def reasoner_check(
     proposal, manager, exclude_axioms: Optional[list[dict]] = None
 ) -> Optional[GateResult]:
@@ -594,6 +611,7 @@ def run_with_policy(
     events: list[dict] = []
     current = proposal
 
+    role_rewritten = False
     for attempt in range(max_attempts + 1):
         attempt_findings: list = []
         result = gate(
@@ -619,6 +637,39 @@ def run_with_policy(
             if findings_out is not None:
                 findings_out.extend(attempt_findings)
             return GateRun(GateOutcome.ACCEPT, current, result, events, attempt)
+
+        # Role/bearer conflation (rule 23, PC-24): name it as the reason and,
+        # outside faithful mode, offer the role rewrite -- retype the agent
+        # noun as a role inhering in its bearer kind -- and re-gate it once,
+        # instead of only rejecting.
+        conflated = _role_conflation(current, result, manager)
+        if conflated:
+            note = ("role/bearer conflation: " + ", ".join(conflated) +
+                    " named as a kind of person/material entity but holds duties as a role "
+                    "(rule 23). ")
+            if not result.reason.startswith("role/bearer conflation"):
+                result.reason = note + result.reason
+            events[-1]["reason"] = result.reason
+            events[-1]["role_bearer_conflation"] = conflated
+            if policy != GatePolicy.ANNOTATE and not role_rewritten:
+                from . import role_discipline
+                rewritten, rnotes = role_discipline.role_rewrite(current, manager)
+                if rewritten is not None:
+                    role_rewritten = True
+                    r2 = gate(rewritten, manager, run_reasoner=run_reasoner,
+                              run_construction=run_construction,
+                              strict_closed_vocab=strict_closed_vocab,
+                              exclude_axioms=exclude_axioms, chain_active=chain_active,
+                              findings_out=attempt_findings, fidelity=fidelity)
+                    events[-1]["policy_action"] = "role_rewrite"
+                    events.append({"attempt": attempt, "policy": policy.value,
+                                   "role_rewrite": rnotes, **r2.to_dict()})
+                    current = rewritten
+                    if r2.accepted:
+                        if findings_out is not None:
+                            findings_out.extend(attempt_findings)
+                        return GateRun(GateOutcome.ACCEPT, current, r2, events, attempt)
+                    result = r2
 
         # Construction-tier violations cannot be programmatically repaired by
         # the straddle rule table; they require the proposer to regenerate.

@@ -170,6 +170,17 @@ QS_REQUIRE_DEFINED_CLASSES = os.getenv("QS_REQUIRE_DEFINED_CLASSES", "true").low
 # PC-21 (SPEC-extraction-precision 4.2): a definition must be credited to a
 # passage that names the term. Violation in curated mode, finding in faithful.
 QS_REQUIRE_ATTRIBUTION = os.getenv("QS_REQUIRE_ATTRIBUTION", "true").lower() == "true"
+# PC-24 (rule 23): agent nouns (designated, acting as, owner, operator,
+# observer, pilot ...) are roles, never subclasses of person/material entity.
+QS_REQUIRE_ROLE_DISCIPLINE = os.getenv("QS_REQUIRE_ROLE_DISCIPLINE", "true").lower() == "true"
+# PC-25 (rule 24): alternatives ("one of the following", "either ... or",
+# "(1) ...; or (2) ...") are ONE disjunctive claim, not one norm per limb.
+QS_REQUIRE_ALTERNATIVE_UNIONS = os.getenv("QS_REQUIRE_ALTERNATIVE_UNIONS", "true").lower() == "true"
+# PC-26 (rule 25): an enumerated fragment / exception / purpose is attached
+# to its parent norm, never a standalone duty.
+QS_REQUIRE_FRAGMENT_PARENT = os.getenv("QS_REQUIRE_FRAGMENT_PARENT", "true").lower() == "true"
+# Extraction coverage pass: re-prompt sections/paragraphs that got no claim.
+EXTRACT_COVERAGE_PASS = os.getenv("EXTRACT_COVERAGE_PASS", "true").lower() == "true"
 # 4.1: show the proposer the quantities parsed from the claim's source text.
 PROPOSER_STATED_QUANTITIES = os.getenv("PROPOSER_STATED_QUANTITIES", "true").lower() == "true"
 # 4.6: mint a violation class for bounds that constrain conduct.

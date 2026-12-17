@@ -1134,6 +1134,8 @@ async function runExtractionIntoJob() {
 
     let collected = 0;
     const normTuples = [];
+    const seenLocators = [];
+    const seenQuotes = [];
     for (let i = 0; i < chunks.length; i++) {
       try {
         const r = await api("/extract/chunk", {
@@ -1147,6 +1149,10 @@ async function runExtractionIntoJob() {
                                  locator: locators[i] || "" }),
         });
         rejectedQuotes += (r.rejected_claims || []).length;
+        for (const c of (r.claims || [])) {
+          if (c.locator) seenLocators.push(c.locator);
+          if (c.source_quote) seenQuotes.push(c.source_quote);
+        }
         if (r.norm_tuples && r.norm_tuples.length) normTuples.push(...r.norm_tuples);
         const kept = (r.claims || []).filter(c => {
           const rank = confRank[(c.confidence || "low").toLowerCase()] ?? 0;
@@ -1156,15 +1162,56 @@ async function runExtractionIntoJob() {
           // Persist to the job immediately; browser crash won't lose these
           await api(`/jobs/${currentJob.job_id}/append_claims`, {
             method: "POST",
-            body: JSON.stringify({ claims: kept }),
+            body: JSON.stringify({ claims: kept, source_format: prep.source_format || "" }),
           });
           collected += kept.length;
           await loadJob(currentJob.job_id);  // refresh view
         }
       } catch (e) {
         console.error(`chunk ${i} failed:`, e);
+        extractStatus(`chunk ${i + 1} failed: ${e.message}`);
       }
       renderExtractProgress(i + 1, chunks.length);
+    }
+
+    // Coverage pass: re-prompt only the sections / lettered paragraphs of
+    // the source that no claim fell under (legal genres).
+    let coverageNote = "";
+    if (prep.genre && prep.genre !== "philosophy") {
+      try {
+        const cov = await api("/extract/coverage", {
+          method: "POST",
+          body: JSON.stringify({ text, locators: seenLocators, quotes: seenQuotes, act_id: actId,
+                                 genre: prep.genre, chunk_chars: chunkChars }),
+        });
+        const batches = cov.batches || [];
+        if (batches.length) {
+          extractStatus(`coverage pass: ${cov.gaps.length} provision(s) with no claim, re-extracting...`);
+          let added = 0;
+          for (const b of batches) {
+            try {
+              const r = await api("/extract/chunk", {
+                method: "POST",
+                body: JSON.stringify({ chunk: b.text, section, chunk_index: chunks.length,
+                                       corpus_id: corpusId, genre: prep.genre,
+                                       act_id: actId, act_title: actTitle, locator: b.locator }),
+              });
+              const kept = (r.claims || []).filter(c =>
+                (confRank[(c.confidence || "low").toLowerCase()] ?? 0) >= minRank);
+              if (kept.length) {
+                await api(`/jobs/${currentJob.job_id}/append_claims`, {
+                  method: "POST",
+                  body: JSON.stringify({ claims: kept, source_format: prep.source_format || "" }),
+                });
+                added += kept.length;
+              }
+            } catch (e) { console.error("coverage batch failed:", e); }
+          }
+          collected += added;
+          coverageNote = ` Coverage pass: ${cov.gaps.length} uncovered provision(s), ${added} claim(s) added.`;
+          await loadJob(currentJob.job_id);
+        }
+      } catch (e) { console.warn("coverage pass failed:", e); }
     }
 
     // Legal text: feed the act's definitions first, then what it
@@ -1179,7 +1226,7 @@ async function runExtractionIntoJob() {
         await loadJob(currentJob.job_id);
       } catch (e) { console.warn("prioritize failed:", e); }
     }
-    let msg = `done. ${collected} new claims appended at >= ${minConf}.` + prioNote;
+    let msg = `done. ${collected} new claims appended at >= ${minConf}.` + prioNote + coverageNote;
     if (rejectedQuotes) {
       msg += ` ${rejectedQuotes} claim(s) dropped: quote not verbatim in the source.`;
     }

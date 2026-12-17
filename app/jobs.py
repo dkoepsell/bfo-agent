@@ -276,7 +276,12 @@ LEGAL_CLAIM_FIELDS = ("genre", "act_id", "act_title", "locator", "clause_type",
 # kinds the text lists only as alternatives or examples.
 GROUNDING_CLAIM_FIELDS = ("quote_grounding", "source_sentence", "quote_model",
                           "alternatives")
-CLAIM_METADATA_FIELDS = LEGAL_CLAIM_FIELDS + GROUNDING_CLAIM_FIELDS
+# Provision structure (app/provision_structure.py), any genre: a claim built
+# from a lead-in and its enumerated limbs (union, exception, purpose), the
+# governing lead-in of a fragment, a cross-reference designation, and why
+# the extractor sent a claim to review instead of the feed.
+STRUCTURE_CLAIM_FIELDS = ("structure", "parent_quote", "designation", "review_reason")
+CLAIM_METADATA_FIELDS = LEGAL_CLAIM_FIELDS + GROUNDING_CLAIM_FIELDS + STRUCTURE_CLAIM_FIELDS
 
 
 def append_claims(job_id: str, new_claims: Iterable[dict]) -> dict:
@@ -303,8 +308,11 @@ def append_claims(job_id: str, new_claims: Iterable[dict]) -> dict:
             "note": (c.get("note") or "").strip(),
             "section": c.get("section", ""),
             "chunk_index": c.get("chunk_index", 0),
-            "approved": bool(c.get("approved", default_approved)),
-            "status": "pending",
+            "approved": bool(c.get("approved", default_approved))
+                        and not c.get("review_reason"),
+            # A claim the extractor could not ground to its operative words
+            # waits for a person instead of being fed (needs_review).
+            "status": "needs_review" if c.get("review_reason") else "pending",
             "proposal_id": None,
             "verdict": None,
             "updated_at": _now(),

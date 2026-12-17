@@ -254,6 +254,50 @@ RULES:
     term without defining it, set definition_status "absent-in-source"
     rather than crediting another passage.
 
+23. AGENT NOUNS ARE ROLES. When the text names a party by what it is
+    designated, appointed, authorized or acting as ("X means a person who is
+    designated ...", "acting as", "in command", "holder of", owner, operator,
+    applicant, observer, pilot, trustee, investigator), emit a ROLE class
+    (bfo_type BFO_0000023) with a relation `inheres in` (BFO_0000197) to some
+    human being or organization. If the text names the designation or
+    appointment, add the conferral act (lof:ODP002_0001002 role conferral act,
+    `confers` lof:ODP002_0001100 the role). NEVER make the role a subclass of
+    person, human being, organization or any material entity. The duties,
+    claims and powers that go with the role are `held by`
+    (lof:ODP003_0001100) the role's HOLDER -- a material entity that bears
+    (BFO_0000196) the role (P-2) -- because `held by` ranges over material
+    entities and a role is not one.
+    GOOD: "Visual observer means a person who is designated by the remote
+    pilot in command to assist ..." ->
+      working:VisualObserver  bfo_type BFO_0000023 (role)
+      working:VisualObserver  BFO_0000197 (inheres in)  working:HumanBeing
+      working:VisualObserverDesignation  bfo_type lof:ODP002_0001002,
+        lof:ODP002_0001100 (confers) working:VisualObserver
+      working:VisualObserverHolder  parent working:HumanBeing,
+        BFO_0000196 (bearer of) working:VisualObserver
+      working:VODuty  lof:ODP003_0001100 (held by)  working:VisualObserverHolder
+    BAD: working:VisualObserver rdfs:subClassOf working:Person (a role is not
+    a kind of person), or working:VODuty held by working:VisualObserver
+    (a role cannot hold a position): both make the proposal inconsistent.
+
+24. ALTERNATIVES ARE UNIONS. "one of the following", "either ... or", "any of
+    the following", "(1) ...; or (2) ...", "unless ... or ...": the claim's
+    content is ONE disjunction. Write ONE position (or condition, or
+    definition) whose content class is the owl:unionOf of the alternatives,
+    e.g. `{{"s": "working:RecencyRequirementMet", "p": "owl:equivalentClass",
+    "o": "working:PassedInitialTest or working:PassedRecurrentTest or
+    working:CompletedTraining"}}` -- never one obligation per alternative.
+    The same for eligibility conditions, exceptions and sanction lists.
+
+25. EXCEPTIONS AND PURPOSES ARE NOT NORMS. Text after "unless", "except",
+    "if", "provided that" is a condition or exception of its parent norm:
+    model it as what the norm is triggered by (lof:ODP004_0001102) or as an
+    exception restriction on the parent's content, never as a standalone duty.
+    Text after "in order to", "so as to" is the parent norm's purpose (an
+    annotation or an is-about link), never separate "must" claims. When the
+    claim shows a STRUCTURE (lead-in and limbs), build exactly that: one norm
+    and its union or exception.
+
 CURRENT WORKING ONTOLOGY CONTEXT:
 
 Existing working classes:

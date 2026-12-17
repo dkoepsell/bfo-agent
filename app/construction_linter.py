@@ -886,6 +886,77 @@ def _check_attribution(proposal) -> list[Violation]:
     return out
 
 
+_DEONTIC_SPAN = re.compile(r"\b(?:must|shall|may not|may|is required to|is prohibited|"
+                           r"is entitled to|has the right to|is grounds? for)\b", re.I)
+_LIMB = re.compile(r"^\s*\((?:\d{1,3}|[a-z]{1,4}|[A-Z]{1,3})\)\s+")
+
+
+def _deontic_entities(proposal):
+    from . import legal_positions
+    out = []
+    for e in proposal.entities:
+        try:
+            pos = legal_positions.is_position(e.iri_suggestion, proposal)
+        except Exception:
+            pos = False
+        if pos or _DEONTIC_SPAN.search(getattr(e, "source_span", None) or ""):
+            out.append(e)
+    return out
+
+
+def _check_alternatives(proposal) -> list[Violation]:
+    """PC-25: two or more deontic entities whose spans are distinct limbs of
+    one alternatives lead-in ("one of the following", "either", "any of the
+    following", items ending "; or") -- the alternatives were split into
+    separate norms instead of one union."""
+    from . import provision_structure as ps
+    utter = getattr(proposal, "utterance", "") or ""
+    alt = bool(ps.ALT_MARKER.search(utter)) or bool(re.search(r";\s*or\b", utter)) \
+        or "STRUCTURE: alternatives" in utter
+    if not alt:
+        return []
+    limbs = {}
+    for e in _deontic_entities(proposal):
+        span = (getattr(e, "source_span", None) or "").strip()
+        if _LIMB.match(span) or ps.is_fragment(span):
+            limbs.setdefault(span, e)
+    if len(limbs) < 2:
+        return []
+    names = ", ".join(e.label for e in limbs.values())
+    return [Violation(
+        rule="PC-25", offending_term=names,
+        suggested_rewrite=("the text gives ALTERNATIVES: write ONE position whose content is the "
+                           "owl:unionOf of the limbs (rule 24), not one norm per limb"),
+        detail="alternatives split into separate norms")]
+
+
+def _check_fragment_parent(proposal) -> list[Violation]:
+    """PC-26: a deontic entity whose span starts with an enumerated fragment
+    ("(1) ", "Is flown within", "in order to", "Does not") when the claim
+    gives no governing provision for it."""
+    from . import provision_structure as ps
+    utter = getattr(proposal, "utterance", "") or ""
+    if "GOVERNING PROVISION" in utter or "STRUCTURE:" in utter or "LEAD-IN:" in utter:
+        return []
+    out = []
+    for e in _deontic_entities(proposal):
+        span = (getattr(e, "source_span", None) or "").strip()
+        if not span or not ps.is_fragment(span):
+            continue
+        # the utterance carries the parent when the span sits after a lead-in in it
+        i = utter.find(span[:40])
+        if i > 0 and re.search(r"(?::|unless|except|provided that|in order to)\s*\W*$",
+                               utter[max(0, i - 200):i], re.I):
+            continue
+        out.append(Violation(
+            rule="PC-26", offending_term=e.label,
+            suggested_rewrite=("this span is a limb of a larger provision: attach it to its parent "
+                               "norm as a condition, exception or purpose (rule 25), never a "
+                               "standalone duty"),
+            detail="enumerated fragment with no parent norm"))
+    return out
+
+
 def lint(proposal, strict_closed_vocab: bool = False,
          chain_active: bool = False, manager=None,
          fidelity: str = "curated") -> LintReport:
@@ -971,6 +1042,16 @@ def lint(proposal, strict_closed_vocab: bool = False,
         report.violations.extend(_check_quantities(proposal))
     if config.QS_REQUIRE_DEFINED_CLASSES:
         report.violations.extend(_check_defined(proposal))
+    # PC-24 (rule 23): agent nouns are roles, never kinds of person/material.
+    if config.QS_REQUIRE_ROLE_DISCIPLINE:
+        from . import role_discipline
+        report.violations.extend(role_discipline.check(proposal, manager))
+    # PC-25 (rule 24) / PC-26 (rule 25): alternatives as one union; no
+    # orphan fragments.
+    if config.QS_REQUIRE_ALTERNATIVE_UNIONS:
+        report.violations.extend(_check_alternatives(proposal))
+    if config.QS_REQUIRE_FRAGMENT_PARENT:
+        report.violations.extend(_check_fragment_parent(proposal))
     # PC-21: a definition credited to a passage that does not state the term.
     # A violation (retry) in curated mode; evidence only in faithful mode.
     if config.QS_REQUIRE_ATTRIBUTION:
