@@ -35,6 +35,18 @@ log = logging.getLogger(__name__)
 # individual claims are bad.
 MAX_CONSECUTIVE_ERRORS = 5
 
+# Installed by the orchestrator: scope_binder(job) binds this thread to the
+# job's library (member or guest) and ontology (app/scope.py) for the whole
+# run, including the resume-verify / on-complete / flush hooks, so a job
+# never writes into whatever another user has active.
+_scope_binder: Optional[Callable[[dict], object]] = None
+
+
+def set_scope_binder(fn: Optional[Callable[[dict], object]]) -> None:
+    global _scope_binder
+    _scope_binder = fn
+
+
 _runners: dict[str, dict] = {}
 _threads: dict[str, threading.Thread] = {}
 _registry_lock = threading.Lock()
@@ -234,11 +246,15 @@ def _run(job_id: str, feed_fn, auto_accept: bool, state: dict,
     session_id = None
     job_name = job_id
     consecutive_errors = 0
+    scope_tokens = None
     t0 = time.monotonic()
     try:
         job = jobs_store.load_job(job_id)
         session_id = job.get("session_id")
         job_name = job.get("name") or job_id
+        if _scope_binder is not None:
+            # Binding lasts the run; undone in the finally below.
+            scope_tokens = _scope_binder(job)
         log_event(session_id, "feed_run_start",
                   {"job_id": job_id, "auto_accept": auto_accept})
         _start_stall_monitor(job_id, job_name, session_id, state)
@@ -364,6 +380,9 @@ def _run(job_id: str, feed_fn, auto_accept: bool, state: dict,
                 flush_fn(job_id)
             except Exception:
                 pass
+        if scope_tokens is not None:
+            from . import scope
+            scope.unbind(scope_tokens)
         state["running"] = False
         state["finished_at"] = _now()
         if session_id:

@@ -37,11 +37,12 @@ from . import job_runner
 from . import job_transfer
 from . import jobs as jobs_store
 from . import timing
+from . import scope
 from .coherence_gate import GateOutcome, GatePolicy
 from .extractor import ClaimExtractor, chunk_text
 from .llm_proposer import LLMProposer
 from .ontology_manager import CommitCoherenceError, OntologyManager
-from .registry import FinalizeVerificationError, OntologyRegistry
+from .registry import FinalizeVerificationError, OntologyNotFoundError, OntologyRegistry
 from .schema import (
     CommitRequest,
     Proposal,
@@ -78,7 +79,7 @@ _norm_extractor = None   # chainlab.NormExtractor, lazily built
 _proposal_cache: dict[str, Proposal] = {}
 
 
-def _get_registry() -> OntologyRegistry:
+def _get_global_registry() -> OntologyRegistry:
     global _registry
     if _registry is not None:
         return _registry
@@ -97,6 +98,32 @@ def _get_registry() -> OntologyRegistry:
     return _registry
 
 
+def _get_registry() -> OntologyRegistry:
+    """The registry for the current caller (app/scope.py): a guest's private
+    scratch library when a guest scope is bound, else the shared library."""
+    sc = scope.current()
+    if sc is not None and sc.registry is not None:
+        return sc.registry
+    return _get_global_registry()
+
+
+def _library_root() -> Path:
+    """Library directory of the current caller: a guest's scratch library,
+    else the shared library (unchanged pre-login behaviour)."""
+    sc = scope.current()
+    if sc is not None and sc.registry is not None:
+        return sc.registry.library_root
+    return config.LIBRARY_ROOT
+
+
+def _scoped_git_commit(paths, message: str) -> None:
+    """Git-track library changes for the shared library only; a guest's
+    scratch library is throwaway and lives outside the repo."""
+    if scope.is_guest():
+        return
+    git_commit_library_change(paths, message)
+
+
 def _get_manager() -> OntologyManager:
     """Backward-compatible shortcut to the active manager.
 
@@ -107,8 +134,35 @@ def _get_manager() -> OntologyManager:
     return _get_registry().active_manager()
 
 
+# Guests pay with their own key: one client set per guest user, built on
+# first use and dropped when the guest is purged (app/auth.py).
+_guest_clients: dict[int, dict] = {}
+_guest_clients_lock = threading.Lock()
+
+
+def _guest_client(kind: str, factory):
+    sc = scope.current()
+    with _guest_clients_lock:
+        bucket = _guest_clients.setdefault(sc.user_id, {})
+        if kind not in bucket:
+            bucket[kind] = factory(sc.api_key)
+        return bucket[kind]
+
+
+def drop_guest_clients(user_id: int) -> None:
+    with _guest_clients_lock:
+        _guest_clients.pop(user_id, None)
+
+
+def _guest_key_bound() -> bool:
+    sc = scope.current()
+    return sc is not None and sc.kind == scope.GUEST and bool(sc.api_key)
+
+
 def _get_proposer() -> LLMProposer:
     global _proposer
+    if _guest_key_bound():
+        return _guest_client("proposer", lambda k: LLMProposer(api_key=k))
     if _proposer is None:
         _proposer = LLMProposer()
     return _proposer
@@ -116,6 +170,8 @@ def _get_proposer() -> LLMProposer:
 
 def _get_extractor() -> ClaimExtractor:
     global _extractor
+    if _guest_key_bound():
+        return _guest_client("extractor", lambda k: ClaimExtractor(api_key=k))
     if _extractor is None:
         _extractor = ClaimExtractor()
     return _extractor
@@ -125,6 +181,9 @@ def _get_norm_extractor():
     """Second extractor, for act-thick corpora. Imported lazily so chainlab is
     never on the import path of a run that does not use it."""
     global _norm_extractor
+    if _guest_key_bound():
+        from chainlab.norm_extractor import NormExtractor
+        return _guest_client("norm", lambda k: NormExtractor(api_key=k))
     if _norm_extractor is None:
         from chainlab.norm_extractor import NormExtractor
         _norm_extractor = NormExtractor()
@@ -1458,19 +1517,66 @@ def _running_feeds_blocking_activation(name: str) -> list[dict]:
 def _activate_ontology(name: str) -> tuple[str, str]:
     """Activate ``name`` under _lock and git-record the switch. Raises
     KeyError (OntologyNotFoundError) for an unknown name."""
+    if scope.current() is not None:
+        # Logged-in caller: per-user active (session), never the global file.
+        from flask import has_request_context, session as _flask_session
+        reg = _get_registry()
+        if name not in reg.list_names():
+            raise OntologyNotFoundError(name)
+        previous = reg.active_name()
+        if has_request_context():
+            _flask_session["active_ontology"] = name
+        scope.active_override.set(name)
+        return name, previous
     with _lock:
         reg = _get_registry()
         new_active, previous = reg.activate(name)
         if new_active != previous:
-            active_file = config.LIBRARY_ROOT.parent / "active.txt"
-            git_commit_library_change(
+            active_file = _library_root().parent / "active.txt"
+            _scoped_git_commit(
                 [active_file],
                 f"Activate ontology {new_active} (was {previous})",
             )
     return new_active, previous
 
 
+def _job_scope(job: dict) -> scope.Scope:
+    """The scope a job runs in: its owner's library and key.
+
+    Raises LookupError for a guest job whose guest has been purged."""
+    owner = job.get("owner") or {}
+    if owner.get("kind") == scope.GUEST:
+        from . import guest_store
+        reg, key = guest_store.registry_and_key(owner.get("user_id"))
+        return scope.Scope(scope.GUEST, owner.get("user_id"), reg, key)
+    return scope.Scope(scope.MEMBER, owner.get("user_id"))
+
+
+def _bind_job_scope(job: dict):
+    """Bind the current thread to ``job``'s scope with its bound ontology
+    active. Returns tokens for scope.unbind."""
+    return scope.bind(_job_scope(job), job.get("ontology"))
+
+
 def _feed_one_core(job_id: str, auto_accept: bool = True) -> dict:
+    """Feed one claim of ``job_id`` inside the job's own scope.
+
+    Each job writes only into the ontology it is bound to, in its owner's
+    library, whatever any user (or another job) has active -- this is what
+    lets two members feed different ontologies at the same time."""
+    job = jobs_store.load_job(job_id)
+    try:
+        tokens = _bind_job_scope(job)
+    except LookupError as e:
+        jobs_store.set_job_status(job_id, "paused")
+        return {"fatal": "guest_expired", "error": str(e)}
+    try:
+        return _feed_one_core_scoped(job_id, auto_accept)
+    finally:
+        scope.unbind(tokens)
+
+
+def _feed_one_core_scoped(job_id: str, auto_accept: bool = True) -> dict:
     """Feed the next pending+approved claim in the job.
 
     Runs /propose internally (not the HTTP route) so the full proposal
@@ -1937,8 +2043,8 @@ def create_app() -> Flask:
                 except KeyError as e:
                     return jsonify({"error": f"not found: {e}"}), 404
 
-                lib_entry = config.LIBRARY_ROOT / name
-                git_commit_library_change(
+                lib_entry = _library_root() / name
+                _scoped_git_commit(
                     [lib_entry],
                     f"Create ontology {name}",
                 )
@@ -1960,7 +2066,11 @@ def create_app() -> Flask:
         claims (checked before taking _lock, which a long self-heal can hold
         for many minutes)."""
         try:
-            busy = _running_feeds_blocking_activation(name)
+            # Logged-in callers switch only their own active ontology, and
+            # every feed writes to its own bound ontology, so a running feed
+            # never blocks them.
+            busy = ([] if scope.current() is not None
+                    else _running_feeds_blocking_activation(name))
             if busy:
                 return jsonify({
                     "error": "a feed is running; pause it before switching "
@@ -1999,8 +2109,8 @@ def create_app() -> Flask:
                         "report": e.report,
                     }), 409
 
-                manifest_path = config.LIBRARY_ROOT / name / "manifest.json"
-                git_commit_library_change(
+                manifest_path = _library_root() / name / "manifest.json"
+                _scoped_git_commit(
                     [manifest_path],
                     f"Finalize ontology {name}",
                 )
@@ -2215,8 +2325,8 @@ def create_app() -> Flask:
                     except KeyError as e:
                         return jsonify({"error": f"not found: {e}"}), 404
 
-                    lib_entry = config.LIBRARY_ROOT / name
-                    git_commit_library_change(
+                    lib_entry = _library_root() / name
+                    _scoped_git_commit(
                         [lib_entry],
                         f"Import ontology {name} (from {uploaded.filename})",
                     )
@@ -2248,8 +2358,8 @@ def create_app() -> Flask:
                 except ValueError as e:
                     return jsonify({"error": str(e)}), 409
 
-                git_commit_library_change(
-                    [config.LIBRARY_ROOT],
+                _scoped_git_commit(
+                    [_library_root()],
                     f"Delete ontology {name}",
                 )
 
@@ -2838,7 +2948,8 @@ def create_app() -> Flask:
 
     @app.get("/jobs")
     def jobs_list():
-        return jsonify(jobs_store.list_jobs())
+        from .auth import job_visible
+        return jsonify([j for j in jobs_store.list_jobs() if job_visible(j)])
 
     @app.post("/jobs")
     def jobs_create():
@@ -2850,8 +2961,10 @@ def create_app() -> Flask:
         if not name:
             return jsonify({"error": "name required"}), 400
         meta = body.get("meta") or {}
+        from .auth import owner_for_new_job
         job = jobs_store.create_job(name, meta=meta,
-                                   ontology=_get_registry().active_name())
+                                   ontology=_get_registry().active_name(),
+                                   owner=owner_for_new_job())
         return jsonify(job)
 
     @app.get("/jobs/<job_id>")
@@ -2909,8 +3022,10 @@ def create_app() -> Flask:
             name, meta, claims = job_transfer.parse_import_envelope(payload)
         except ValueError as e:
             return jsonify({"error": str(e)}), 400
+        from .auth import owner_for_new_job
         job = jobs_store.create_job(name, meta=meta,
-                                   ontology=_get_registry().active_name())
+                                   ontology=_get_registry().active_name(),
+                                   owner=owner_for_new_job())
         job = jobs_store.append_claims(job["job_id"], claims)
         return jsonify(jobs_store._job_summary(job)), 201
 
@@ -3177,8 +3292,9 @@ def create_app() -> Flask:
             if target is None:
                 return jsonify({"error": "job is not bound to an "
                                 "ontology"}), 409
-            busy = [b for b in _running_feeds_blocking_activation(target)
-                    if b["job_id"] != job_id]
+            busy = [] if scope.current() is not None else [
+                b for b in _running_feeds_blocking_activation(target)
+                if b["job_id"] != job_id]
             if busy:
                 return jsonify({"error": "another feed is running; pause it "
                                 "first", "running_jobs": busy}), 409
@@ -3367,6 +3483,15 @@ def create_app() -> Flask:
                 "Connection": "keep-alive",
             },
         )
+
+    # Runner threads bind to their job's scope (owner library + ontology).
+    def _runner_scope_binder(job):
+        return _bind_job_scope(job)   # LookupError for a purged guest
+    job_runner.set_scope_binder(_runner_scope_binder)
+
+    # Logins: members (shared library) and guests (own key, scratch library).
+    from . import auth as _auth
+    _auth.register(app)
 
     # A restart (deploy, crash, OOM) interrupts any server-side feed run.
     # Per-claim state is on disk, so pick those jobs up where they left off.
