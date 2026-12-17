@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bfo-agent · job admin</title>
+<style>
+  :root { --fg:#1d1d1f; --muted:#6e6e73; --line:#e3e3e8; --bg:#fafafa;
+          --run:#0a7d32; --warn:#b25e00; --bad:#b3261e; --chip:#f0f0f3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#ececef; --muted:#9a9aa2; --line:#33333a; --bg:#17171a;
+            --run:#4cc07a; --warn:#e0a14a; --bad:#ef7a72; --chip:#26262c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+         color:var(--fg); background:var(--bg); }
+  header { display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+           padding:16px 24px; border-bottom:1px solid var(--line); }
+  h1 { font-size:18px; margin:0 12px 0 0; }
+  .muted { color:var(--muted); }
+  main { padding:16px 24px 48px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line);
+           vertical-align:top; }
+  th { font-weight:600; color:var(--muted); font-size:12px; text-transform:uppercase;
+       letter-spacing:.03em; }
+  td.num { font-variant-numeric: tabular-nums; white-space:nowrap; }
+  .state { display:inline-block; padding:2px 8px; border-radius:999px;
+           background:var(--chip); font-size:12px; font-weight:600; white-space:nowrap; }
+  .state.running { color:var(--run); }
+  .state.stopping, .state.orphaned { color:var(--warn); }
+  .state.failed { color:var(--bad); }
+  button { font:inherit; padding:4px 10px; border-radius:6px; border:1px solid var(--line);
+           background:transparent; color:var(--fg); cursor:pointer; }
+  button:hover:not(:disabled) { border-color:var(--muted); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  button.danger { color:var(--bad); }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; }
+  #msg { min-height:20px; margin:8px 0 12px; }
+  #msg.err { color:var(--bad); }
+  h2 { font-size:15px; margin:28px 0 8px; }
+  .id { font-family:ui-monospace,monospace; font-size:12px; color:var(--muted); }
+  .help { font-size:13px; max-width:820px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Job admin</h1>
+  <span id="summary" class="muted">loading…</span>
+  <span style="flex:1"></span>
+  <label class="muted"><input type="checkbox" id="auto" checked> auto-refresh</label>
+  <button id="refresh">Refresh</button>
+  <button id="stopAll" class="danger">Pause all running</button>
+  <a href="./" class="muted">← app</a>
+</header>
+<main>
+  <p class="help muted">
+    <b>Pause</b> asks the runner to stop after the claim it is processing; it returns at once.
+    <b>Stop</b> pauses and waits until the runner has actually exited.
+    <b>Delete</b> is only possible once a job is not running; it moves the job's claim queue to the trash
+    (restorable below). None of these remove anything already committed to an ontology.
+    Resume a job from the main app.
+  </p>
+  <div id="msg"></div>
+  <table>
+    <thead><tr>
+      <th>State</th><th>Job</th><th>Ontology</th><th>Claims</th>
+      <th>Current claim</th><th>Last activity</th><th>Actions</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <h2>Trash</h2>
+  <table>
+    <thead><tr><th>Job</th><th>Deleted (UTC)</th><th></th></tr></thead>
+    <tbody id="trash"></tbody>
+  </table>
+</main>
+<script>
+const API = window.location.protocol === "file:"
+  ? "http://localhost:5000"
+  : window.location.port === "5000" ? "" : "/api";
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+async function call(path, opts = {}) {
+  const r = await fetch(API + path, {
+    headers: { "Content-Type": "application/json" }, ...opts });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error || r.statusText);
+  return body;
+}
+
+function say(text, err = false) {
+  const m = document.getElementById("msg");
+  m.textContent = text; m.className = err ? "err" : "";
+}
+
+function age(s) {
+  if (s == null) return "";
+  if (s < 90) return s + "s ago";
+  if (s < 5400) return Math.round(s / 60) + "m ago";
+  return Math.round(s / 3600) + "h ago";
+}
+
+function claimsCell(c) {
+  if (!c) return "";
+  const bits = [`${c.committed} committed`, `${c.pending} pending`];
+  if (c.inconsistent) bits.push(`${c.inconsistent} inconsistent`);
+  if (c.needs_review) bits.push(`${c.needs_review} review`);
+  if (c.error) bits.push(`${c.error} error`);
+  return bits.join(" · ");
+}
+
+let busy = false;
+
+async function load() {
+  if (busy) return;
+  try {
+    const d = await call("/admin/jobs");
+    const running = d.jobs.filter(j => j.running).length;
+    document.getElementById("summary").textContent =
+      `${d.jobs.length} jobs · ${running} running`;
+    document.getElementById("stopAll").disabled =
+      !d.jobs.some(j => j.running || j.status === "feeding");
+    document.getElementById("rows").innerHTML = d.jobs.map(j => {
+      const canPause = j.status === "feeding";
+      const canDelete = !j.running;
+      const stale = j.running && j.last_activity_age_s > 600 ? " (no progress >10m)" : "";
+      return `<tr>
+        <td><span class="state ${esc(j.state)}">${esc(j.state)}</span></td>
+        <td>${esc(j.name || "(unnamed)")}<div class="id">${esc(j.job_id)}</div></td>
+        <td>${esc(j.ontology || "")}</td>
+        <td class="num">${esc(claimsCell(j.counts))}</td>
+        <td>${esc(j.current_claim || "")}</td>
+        <td class="num">${esc(j.running ? age(j.last_activity_age_s) + stale
+                                         : (j.updated_at || "").replace("T", " ").slice(0, 16))}</td>
+        <td><div class="actions">
+          <button data-act="pause" data-id="${esc(j.job_id)}" ${canPause ? "" : "disabled"}>Pause</button>
+          <button data-act="stop" data-id="${esc(j.job_id)}" ${j.running || canPause ? "" : "disabled"}>Stop</button>
+          <button data-act="delete" data-id="${esc(j.job_id)}" data-name="${esc(j.name || j.job_id)}"
+                  class="danger" ${canDelete ? "" : "disabled"}
+                  title="${canDelete ? "" : "stop the job first"}">Delete</button>
+        </div></td></tr>`;
+    }).join("") || `<tr><td colspan="7" class="muted">No jobs.</td></tr>`;
+    document.getElementById("trash").innerHTML = (d.trash || []).map(t => `<tr>
+        <td>${esc(t.name || "(unnamed)")}<div class="id">${esc(t.job_id)}</div></td>
+        <td class="num">${esc(t.deleted_at)}</td>
+        <td><button data-act="restore" data-file="${esc(t.trash_file)}">Restore</button></td>
+      </tr>`).join("") || `<tr><td colspan="3" class="muted">Empty.</td></tr>`;
+  } catch (e) {
+    say("Could not load jobs: " + e.message, true);
+  }
+}
+
+async function act(btn) {
+  const { act, id, name, file } = btn.dataset;
+  try {
+    busy = true; btn.disabled = true;
+    if (act === "pause") {
+      await call(`/admin/jobs/${id}/pause`, { method: "POST" });
+      say(`Paused ${id}. It stops after the claim in flight.`);
+    } else if (act === "stop") {
+      say(`Stopping ${id}… waiting for the claim in flight to finish.`);
+      const r = await call(`/admin/jobs/${id}/stop`, { method: "POST",
+                            body: JSON.stringify({ wait_seconds: 60 }) });
+      say(r.stopped ? `Stopped ${id}.` : `Paused ${id}; ${r.detail}`);
+    } else if (act === "delete") {
+      if (!confirm(`Delete job '${name}'?\n\nIts claim queue moves to the trash and can be restored. ` +
+                   `Nothing already committed to the ontology is removed.`)) return;
+      await call(`/admin/jobs/${id}`, { method: "DELETE" });
+      say(`Deleted ${id} (moved to trash).`);
+    } else if (act === "restore") {
+      const r = await call(`/admin/jobs/trash/${encodeURIComponent(file)}/restore`, { method: "POST" });
+      say(`Restored ${r.job_id}.`);
+    }
+  } catch (e) {
+    say(`${act} failed: ${e.message}`, true);
+  } finally {
+    busy = false;
+    await load();
+  }
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]");
+  if (b) act(b);
+});
+document.getElementById("refresh").onclick = load;
+document.getElementById("stopAll").onclick = async () => {
+  if (!confirm("Pause every running job? Each stops after its current claim.")) return;
+  try {
+    const r = await call("/admin/jobs/stop_all", { method: "POST" });
+    say(`Paused ${r.paused.length} job(s): ${r.paused.join(", ") || "none"}.`);
+  } catch (e) { say("Pause all failed: " + e.message, true); }
+  load();
+};
+setInterval(() => { if (document.getElementById("auto").checked) load(); }, 5000);
+load();
+</script>
+</body>
+</html>

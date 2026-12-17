@@ -2863,8 +2863,20 @@ def create_app() -> Flask:
 
     @app.delete("/jobs/<job_id>")
     def jobs_delete(job_id):
-        ok = jobs_store.delete_job(job_id)
-        return jsonify({"deleted": ok})
+        # Never pull the file out from under a live runner (it crashes on
+        # its next save); deleted jobs go to jobs/_trash/ (app/admin_jobs.py).
+        from . import admin_jobs
+        try:
+            admin_jobs.delete(job_id)
+        except admin_jobs.JobBusy:
+            return jsonify({"error": "this job is still feeding: pause it and wait for the "
+                                     "current claim to finish, then delete"}), 409
+        except FileNotFoundError:
+            return jsonify({"deleted": False})
+        return jsonify({"deleted": True})
+
+    from . import admin_jobs as _admin_jobs
+    _admin_jobs.register(app)
 
     @app.get("/jobs/<job_id>/export")
     def jobs_export(job_id):
