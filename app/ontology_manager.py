@@ -1105,6 +1105,15 @@ class OntologyManager:
                 proposal, source=getattr(proposal, "utterance", "") or ""
             )
 
+        # PC-29..PC-31 (app/norm_discipline.py): one position per party, no
+        # complementOf for barred official acts, systems are not kinds of
+        # their main component. Deterministic, applied to a copy.
+        official_bars: list = []
+        if config.QS_REQUIRE_NORM_DISCIPLINE:
+            from . import norm_discipline
+            proposal, nwarn, official_bars = norm_discipline.repair_proposal(proposal)
+            warnings += nwarn
+
         with timing.phase("apply"), self.working:
             # Entities first so relations can reference them
             for ent in proposal.entities:
@@ -1130,6 +1139,13 @@ class OntologyManager:
                     warnings += self._add_bounds_and_definition(ent, proposal, delta)
                 except Exception as e:
                     warnings.append(f"Bounds/definition for '{ent.label}' failed: {e}")
+
+            # PC-30: a barred official act is a disability of the official.
+            for subj, span in official_bars:
+                try:
+                    warnings += self._add_official_act_disability(subj, span, delta)
+                except Exception as e:
+                    warnings.append(f"Disability for '{subj}' failed: {e}")
 
             # QS-D5 [ENTAILMENT-PRESERVING]: drop asserted parents already
             # entailed by another asserted parent; delta.retracted lets
@@ -1223,21 +1239,24 @@ class OntologyManager:
                "range": [{"max_exclusive": "v"}, {"min_exclusive": "hi"}]}
     _CMP_TEXT = {"lt": "<", "le": "<=", "gt": ">", "ge": ">=", "eq": "=", "range": "within"}
 
-    def _add_violation_class(self, cls, qc, delta: Optional[AppliedDelta]) -> list[str]:
+    def _add_violation_class(self, cls, qc, delta: Optional[AppliedDelta],
+                             genus: Optional[list] = None) -> list[str]:
         """SPEC-extraction-precision 4.6: a bound on conduct ("may not exceed
         87 knots") also yields the class of its breaches -- an occurrent of
         the same genus whose participant (or which itself) bears the quality
         outside the bound -- defined by equivalence, so a reasoner classifies
         a recorded breach into it. Dosing limits, tolerances and deadlines
-        alike."""
+        alike. ``genus`` overrides the breach genus (a routed bound, item 2)."""
         from owlready2 import And, Or, ThingClass
         from . import quantities as Q
+        from .norm_discipline import dedupe_and
         hi = qc.value_high if qc.value_high is not None else qc.value
         alts = [self._bound_expression(qc, delta, {k: (qc.value if v == "v" else hi)
                                                    for k, v in f.items()})
                 for f in self._BREACH[qc.comparator]]
         breach = alts[0] if len(alts) == 1 else Or(alts)
-        genus = [p for p in cls.is_a if isinstance(p, ThingClass)] or [cls]
+        if genus is None:
+            genus = [p for p in cls.is_a if isinstance(p, ThingClass)] or [cls]
         local = f"{cls.name}_{_re.sub(r'[^A-Za-z0-9]+', '', qc.quality.title())}Violation"
         if self.world[WORKING_IRI + "#" + local] is not None:
             return []
@@ -1249,7 +1268,7 @@ class OntologyManager:
         v.label = [f"{cls.label[0] if cls.label else cls.name} violating {qc.quality} limit"]
         v.comment = [f"Breach of the limit '{qc.quality} {bound} {unit}' on "
                      f"{cls.label[0] if cls.label else cls.name}: the bound is not met."]
-        members = list(genus) + [breach]
+        members = dedupe_and(list(genus) + [breach])
         expr = And(members) if len(members) > 1 else members[0]
         with self.working:
             v.equivalent_to.append(expr)
@@ -1258,11 +1277,131 @@ class OntologyManager:
             delta.equivalent_added.append((v.iri, expr))
         return []
 
+    def _lof(self, frag: str):
+        from .norm_discipline import LOF_NS
+        return self.world[LOF_NS + frag]
+
+    def _is_position_or_content(self, cls) -> bool:
+        """Item 2: a class that cannot bear a quality -- under specifically
+        dependent continuant (BFO_0000020), generically dependent continuant
+        (BFO_0000031), or a LOF legal position / legal content (ODP003 /
+        ODP001) class. ``bearer of`` has domain independent continuant, so a
+        bound on it makes the class unsatisfiable."""
+        from .norm_discipline import LOF_NS
+        try:
+            anc = cls.ancestors()
+        except Exception:
+            return False
+        for a in anc:
+            iri = getattr(a, "iri", "") or ""
+            if iri in (BFO_OBO_PREFIX + "BFO_0000020", BFO_OBO_PREFIX + "BFO_0000031"):
+                return True
+            if iri.startswith(LOF_NS) and ("ODP003_" in iri or "ODP001_" in iri):
+                return True
+        return False
+
+    def _regulated_process(self, ent, iri: str, proposal):
+        """The process a duty / power / content regulates: the object of its
+        has-realization (BFO_0000054), directed-at (ODP004_0001103) or
+        exercised-in (ODP003_0001103) relation in this proposal."""
+        from owlready2 import ThingClass
+        from .norm_discipline import _local
+        proc = self.world[BFO_OBO_PREFIX + "BFO_0000015"]
+        wanted = {"BFO_0000054", "ODP004_0001103", "ODP003_0001103"}
+        subj = {ent.iri_suggestion, iri, _local(iri)}
+        for r in proposal.relations:
+            if r.s not in subj and _local(r.s) not in subj:
+                continue
+            p = (r.p or "")
+            if _local(p) not in wanted and not any(
+                    k in p.lower() for k in ("realized in", "has realization", "directed at")):
+                continue
+            try:
+                o = self._resolve_entity(_resolve_iri(r.o, WORKING_IRI), _local_name(
+                    _resolve_iri(r.o, WORKING_IRI)))
+            except Exception:
+                o = None
+            if isinstance(o, ThingClass) and proc is not None and proc in o.ancestors():
+                return o
+        return None
+
+    def _add_duty_class(self, cls, qc, delta: Optional[AppliedDelta]) -> list[str]:
+        """Rule 26: a deontic limit yields a duty (LOF ODP003_0001002)
+        directed at the regulated class, never a bound on that class."""
+        from . import quantities as Q
+        from .norm_discipline import DUTY, DIRECTED_AT
+        duty = self._lof(DUTY)
+        if duty is None:
+            return [f"'{cls.name}': duty for {qc.quality} limit not minted (LOF kernel not loaded)"]
+        local = f"{cls.name}_{_re.sub(r'[^A-Za-z0-9]+', '', qc.quality.title())}Duty"
+        if self.world[WORKING_IRI + "#" + local] is not None:
+            return []
+        with self._mint_ns:
+            d = types.new_class(local, (duty,))
+        name = cls.label[0] if cls.label else cls.name
+        bound = (f"{self._CMP_TEXT[qc.comparator]} {qc.value:g}"
+                 + (f" to {qc.value_high:g}" if qc.value_high is not None else ""))
+        unit = Q.plural(Q._unit_for(qc.unit) or qc.unit)
+        d.label = [f"duty to keep {name} {qc.quality} {bound} {unit}"]
+        if getattr(qc, "source_span", None):
+            d.comment = [qc.source_span]
+        if delta is not None:
+            delta.new_entities.append(d.iri)
+        directed = self._lof(DIRECTED_AT)
+        if directed is not None:
+            expr = directed.some(cls)
+            with self.working:
+                d.is_a.append(expr)
+            if delta is not None:
+                delta.is_a_added.append((d.iri, expr))
+        return []
+
+    def _add_official_act_disability(self, subj: str, span: str,
+                                     delta: Optional[AppliedDelta]) -> list[str]:
+        """PC-30: "No X will be issued" / "may not authorize" -- a disability
+        (LOF ODP003_0001008) directed at the barred act, not complementOf."""
+        from .norm_discipline import DISABILITY, DIRECTED_AT
+        dis = self._lof(DISABILITY)
+        if dis is None:
+            return [f"'{subj}': official-act bar dropped (LOF kernel not loaded for a disability)"]
+        iri = _resolve_iri(subj, WORKING_IRI)
+        target = self._resolve_entity(iri, _local_name(iri))
+        if target is None:
+            return [f"'{subj}': official-act bar target not found"]
+        local = f"{target.name}Disability"
+        if self.world[WORKING_IRI + "#" + local] is not None:
+            return []
+        with self._mint_ns:
+            d = types.new_class(local, (dis,))
+        d.label = [f"disability to {target.label[0] if target.label else target.name}"]
+        if span:
+            d.comment = [span]
+        if delta is not None:
+            delta.new_entities.append(d.iri)
+        directed = self._lof(DIRECTED_AT)
+        if directed is not None:
+            expr = directed.some(target)
+            with self.working:
+                d.is_a.append(expr)
+            if delta is not None:
+                delta.is_a_added.append((d.iri, expr))
+        return []
+
     def _add_bounds_and_definition(self, ent, proposal, delta: Optional[AppliedDelta]) -> list[str]:
-        """Write ``ent``'s measured bounds as restrictions and, when the
-        source defines the class (``ent.defined``), an equivalence of its
-        named parents and this proposal's restrictions on it."""
+        """Write ``ent``'s measured bounds and, when the source defines the
+        class (``ent.defined``), an equivalence of its named parents and this
+        proposal's restrictions on it.
+
+        Norm discipline (QS_REQUIRE_NORM_DISCIPLINE):
+        * a deontic limit (rule 26) writes a violation class and a duty,
+          never a subClassOf bound on the bearer class;
+        * a bound on a position / content class (item 2) is routed to the
+          regulated process, or only its violation class is written;
+        * the equivalence is written only when every differentia of the
+          definiens is encoded (PC-27); otherwise subClassOf is kept and the
+          class is annotated ``definitionStatus "partial"``."""
         from owlready2 import And, ThingClass
+        from . import norm_discipline as ND
         warns: list[str] = []
         iri = _resolve_iri(ent.iri_suggestion, WORKING_IRI, strict=True)
         cls = self._resolve_entity(iri, _local_name(iri))
@@ -1270,21 +1409,46 @@ class OntologyManager:
             return [f"'{ent.label}': class not found for bounds/definition"]
         if "obolibrary.org/obo/" in cls.iri:
             return [f"'{ent.label}': refusing to constrain a kernel class"]
-        added = []
+        discipline = config.QS_REQUIRE_NORM_DISCIPLINE
+        positional = discipline and self._is_position_or_content(cls)
+        process = self._regulated_process(ent, iri, proposal) if positional else None
+        added = []        # bounds written as necessary conditions of cls
+        breaches = []     # (class named for the breach, qc, genus or None)
         for qc in ent.quantity_constraints:
+            deontic = discipline and ND.qc_is_deontic(qc, ent)
+            if positional:
+                pqc = qc if qc.path == "participant" else qc.model_copy(update={"path": "participant"})
+                if process is not None and not deontic:
+                    expr = self._bound_expression(pqc, delta)
+                    with self.working:
+                        process.is_a.append(expr)
+                    if delta is not None:
+                        delta.is_a_added.append((process.iri, expr))
+                    warns.append(f"'{ent.label}': {qc.quality} bound routed to '{process.name}'")
+                else:
+                    genus = [process] if process is not None else \
+                        [self.world[BFO_OBO_PREFIX + "BFO_0000015"]]
+                    breaches.append((cls, pqc, genus))
+                continue
+            if deontic:
+                breaches.append((cls, qc, None))
+                if discipline:
+                    warns += self._add_duty_class(cls, qc, delta)
+                continue
             expr = self._bound_expression(qc, delta)
             with self.working:
                 cls.is_a.append(expr)
             added.append(qc)
             if delta is not None:
                 delta.is_a_added.append((cls.iri, expr))
-        if added and config.QS_MINT_VIOLATION_CLASSES:
-            for qc in added:
-                if qc.path == "participant" or getattr(qc, "constrains", "kind") == "conduct":
-                    try:
-                        warns += self._add_violation_class(cls, qc, delta)
-                    except Exception as e:
-                        warns.append(f"'{ent.label}': violation class for {qc.quality} failed: {e}")
+            if qc.path == "participant" or getattr(qc, "constrains", "kind") == "conduct":
+                breaches.append((cls, qc, None))
+        if config.QS_MINT_VIOLATION_CLASSES:
+            for bcls, qc, genus in breaches:
+                try:
+                    warns += self._add_violation_class(bcls, qc, delta, genus=genus)
+                except Exception as e:
+                    warns.append(f"'{ent.label}': violation class for {qc.quality} failed: {e}")
         if getattr(ent, "defined", False):
             # owlready2 constructs belong to one owner, so the equivalence is
             # built from fresh copies, never from the objects in is_a.
@@ -1294,16 +1458,34 @@ class OntologyManager:
             subj = {ent.iri_suggestion, iri}
             props = {_resolve_iri(r.p, WORKING_IRI) for r in proposal.relations
                      if r.s in subj and "subClassOf" not in (r.p or "") and "type" not in (r.p or "")}
+            labels: list[str] = []
+            for p in named:
+                labels += [str(l) for l in p.label] + [p.name]
             for m in list(cls.is_a):
                 if isinstance(m, Restriction) and getattr(m.property, "iri", None) in props \
                         and m.type in (SOME, ONLY, VALUE):
                     parts.append({SOME: m.property.some, ONLY: m.property.only,
                                   VALUE: m.property.value}[m.type](m.value))
+                    for x in (m.property, m.value):
+                        labels += [str(l) for l in getattr(x, "label", [])] + [getattr(x, "name", "")]
+            missing = ND.definition_coverage(ent, proposal, tuple(labels)) if discipline else []
             if not parts:
                 warns.append(f"'{ent.label}': marked defined but has no differentia in this proposal; "
                              f"left as necessary conditions only")
+            elif missing:
+                from rdflib import URIRef, Literal
+                p_iri = relation_vocab.bfoagent("definitionStatus")
+                self._bfoagent_annotation("definitionStatus")
+                g = self.world.as_rdflib_graph()
+                triple = (URIRef(cls.iri), URIRef(p_iri), Literal("partial"))
+                if triple not in g:
+                    g.add(triple)
+                    if delta is not None:
+                        delta.literal_triples.append((cls.iri, p_iri, "partial"))
+                warns.append(f"'{ent.label}': definition partial (PC-27), differentia not encoded: "
+                             + "; ".join(missing) + "; kept as subClassOf")
             else:
-                members = named + parts
+                members = ND.dedupe_and(named + parts)
                 expr = And(members) if len(members) > 1 else members[0]
                 with self.working:
                     cls.equivalent_to.append(expr)
@@ -3015,6 +3197,12 @@ class OntologyManager:
     def save(self):
         with timing.phase("save"):
             self.working_path.parent.mkdir(parents=True, exist_ok=True)
+            # Item 4: no owl:intersectionOf is written with a repeated member.
+            try:
+                from .norm_discipline import dedupe_intersections
+                dedupe_intersections(self.working)
+            except Exception:
+                log.warning("intersectionOf dedupe failed", exc_info=True)
             self.working.save(file=str(self.working_path), format="rdfxml")
             if self._illustrative:
                 content_quality.write_examples_module(

@@ -1077,6 +1077,18 @@ async function showDraftReport() {
   }
 }
 
+// Claim cards show where the claim comes from: its sourceLocator (the
+// claim's locator, or the one written on its proposal's entities), never the
+// "unknown" placeholder the section field defaults to.
+function claimLocator(c) {
+  const ok = v => v && String(v).trim() && String(v).trim().toLowerCase() !== "unknown";
+  for (const v of [c.source_locator, c.sourceLocator, c.locator]) if (ok(v)) return String(v).trim();
+  for (const e of ((c.proposal && c.proposal.entities) || [])) {
+    if (ok(e.source_locator)) return String(e.source_locator).trim();
+  }
+  return ok(c.section) ? String(c.section).trim() : "";
+}
+
 async function runExtractionIntoJob() {
   if (!currentJob) { alert("Select or create a job first."); return; }
   const text = document.getElementById("extract-text").value.trim();
@@ -1304,7 +1316,7 @@ function renderClaims() {
           <div class="claim-text">${esc(c.claim)}</div>
           <div class="claim-source">${esc(c.source_quote)}</div>
           ${c.note ? `<div class="muted" style="margin-top:2px;">${esc(c.note)}</div>` : ""}
-          ${c.section ? `<div class="muted" style="font-size:10px; margin-top:2px;">${esc(c.section)}</div>` : ""}
+          ${claimLocator(c) ? `<div class="muted" style="font-size:10px; margin-top:2px;">${esc(claimLocator(c))}</div>` : ""}
           ${statusLabel}
         </div>
       </div>
