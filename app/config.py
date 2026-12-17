@@ -185,6 +185,9 @@ EXTRACT_COVERAGE_PASS = os.getenv("EXTRACT_COVERAGE_PASS", "true").lower() == "t
 PROPOSER_STATED_QUANTITIES = os.getenv("PROPOSER_STATED_QUANTITIES", "true").lower() == "true"
 # 4.6: mint a violation class for bounds that constrain conduct.
 QS_MINT_VIOLATION_CLASSES = os.getenv("QS_MINT_VIOLATION_CLASSES", "true").lower() == "true"
+# PC-27..PC-31 (app/norm_discipline.py): partial definitions, deontic limits
+# (rule 26), one position per party, official-act bars, systems vs components.
+QS_REQUIRE_NORM_DISCIPLINE = os.getenv("QS_REQUIRE_NORM_DISCIPLINE", "true").lower() == "true"
 # QS-D3: reuse candidates offered to the proposer per new label.
 REUSE_TOP_K = int(os.getenv("REUSE_TOP_K", "5"))
 

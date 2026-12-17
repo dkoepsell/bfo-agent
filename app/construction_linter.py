@@ -1052,6 +1052,13 @@ def lint(proposal, strict_closed_vocab: bool = False,
         report.violations.extend(_check_alternatives(proposal))
     if config.QS_REQUIRE_FRAGMENT_PARENT:
         report.violations.extend(_check_fragment_parent(proposal))
+    # PC-27..PC-31 (rule 26): norm-encoding discipline. PC-27 / PC-29 are
+    # repaired on write, so they are evidence; the rest are violations.
+    if config.QS_REQUIRE_NORM_DISCIPLINE:
+        from . import norm_discipline
+        nv, nf = norm_discipline.check(proposal)
+        report.violations.extend(nv)
+        report.findings.extend(nf)
     # PC-21: a definition credited to a passage that does not state the term.
     # A violation (retry) in curated mode; evidence only in faithful mode.
     if config.QS_REQUIRE_ATTRIBUTION:

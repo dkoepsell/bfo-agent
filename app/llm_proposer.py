@@ -298,6 +298,23 @@ RULES:
     claim shows a STRUCTURE (lead-in and limbs), build exactly that: one norm
     and its union or exception.
 
+26. LIMITS ARE DUTIES, NOT KINDS. "must be no less than", "may not exceed",
+    "cannot be higher than", "must not be more than" bound CONDUCT: give the
+    quantity_constraints[] entry "constrains": "conduct" so it yields a
+    violation class and a duty -- never a bound that every member of the
+    bearer class has. Encode every such number (87 knots, 400 feet, 3 statute
+    miles). Never put a quantity bound on a duty, power, disability, role or
+    legal content class: put it on the process the duty regulates (the
+    duty's lof:ODP004_0001103 directed-at / BFO_0000054 realized-in target).
+    "A, B, or C must ..." states one duty per party: one position class per
+    party, each with ONE held-by (lof:ODP003_0001100 is functional). "No X will
+    be issued" / "the Administrator may not authorize" bar an official act: a
+    disability (lof:ODP003_0001008) of the official or a limit on the power
+    (lof:ODP003_0001005), never "not X". "X means an A and its ..." makes X a
+    system with A as a part (BFO_0000178 some A); X is not a subclass of A.
+    Mark a class "defined" only when every differentia of the text's
+    definition is a parent, relation or bound in this proposal.
+
 CURRENT WORKING ONTOLOGY CONTEXT:
 
 Existing working classes:
