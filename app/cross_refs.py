@@ -165,11 +165,13 @@ def record_designators(mgr, claim: dict) -> list[dict]:
         return []
     act_id = claim.get("act_id") or ""
     inv = load_inventory(mgr.working_path, act_id)
-    designator = lk._working("Designator")
+    # LOF ODP-001 legal designator. The vendored LOF base files do not
+    # declare it yet, so it is declared here on first use.
+    designator = lk.LOF_NS + "ODP001_0001007"
     if not lk._objects(mgr, designator, lk.RDF_TYPE):
         lk._put(mgr, designator, lk.RDF_TYPE, lk.OWL_CLASS)
         lk._put(mgr, designator, lk.RDFS_SUBCLASS, "http://purl.obolibrary.org/obo/BFO_0000031")
-        lk._put(mgr, designator, lk.RDFS_LABEL, lk._lit("designator", "en"))
+        lk._put(mgr, designator, lk.RDFS_LABEL, lk._lit("legal designator", "en"))
         lk._put(mgr, designator, lk.IAO_DEFINITION,
                 lk._lit("A generically dependent continuant that denotes a unit of a source "
                         "(a section, article, rule, proposition or work) by citing it "
@@ -188,5 +190,10 @@ def record_designators(mgr, claim: dict) -> list[dict]:
         if status != "unknown":
             lk._remove(mgr, iri, lk._working_meta("citationStatus"), None)
             lk._put(mgr, iri, lk._working_meta("citationStatus"), lk._lit(status))
+        d = claim.get("designation")
+        if d and d.get("term"):
+            # 4b: "the term X is defined in § N" -- X's meaning is the cited
+            # provision's, so the designator names the term it carries.
+            lk._put(mgr, iri, lk._working_meta("designatesTerm"), lk._lit(d["term"]))
         out.append(dict(c, status=status, cited_from=loc))
     return out

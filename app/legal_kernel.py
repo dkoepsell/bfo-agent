@@ -320,6 +320,10 @@ def record_definition(mgr, proposal, claim: dict, language: str = "en") -> dict 
     recorded (not a definition, nothing defined)."""
     if (claim.get("clause_type") or "") != "definition":
         return None
+    # "the term X is defined in § N" points at the defining provision; it
+    # is recorded as a designator (app/cross_refs.py), never as a definition.
+    if claim.get("designation"):
+        return None
     ent = _defined_entity(proposal, claim)
     cls_iri = _entity_iri(ent) if ent is not None else None
     if not cls_iri or mgr.world[cls_iri] is None:

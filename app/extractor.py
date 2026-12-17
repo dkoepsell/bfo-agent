@@ -145,6 +145,13 @@ Classify each claim by CLAUSE TYPE:
 
 ATOMICITY: one commitment per claim. A definition with several limbs ("natural or legal person, public authority, agency or other body") is ONE definition claim; a norm with two duties is two claims.
 
+ENUMERATIONS (any text):
+- ALTERNATIVES are ONE claim. When a lead-in says "one of the following", "any of the following", "either ... or", or its items end in "; or", emit ONE claim whose quote runs from the lead-in through the last item: the content is the disjunction, not one obligation per item. The same for eligibility conditions, exceptions and sanction lists ("is grounds for: (1) denial ...; or (2) suspension or revocation").
+- EXCEPTIONS, CONDITIONS AND PURPOSES are NOT NORMS. Text introduced by "unless", "except", "if", "provided that" belongs to the norm it qualifies; text introduced by "in order to", "so as to" is that norm's purpose. Quote the norm together with its exception or purpose; never emit "(1) Is flown within ..." or "Does not ..." as a claim of its own.
+- An ENUMERATED DEFINITION ("X means the following: (1) ...; (2) ...") is ONE definition claim over all its items.
+- "The term X is defined in § N" is a cross-reference, not a definition: clause_type "other".
+- Every quote must contain the words the claim is about: never quote only a shared lead-in.
+
 QUANTIFIER: record what the text says about HOW MANY, never what is typical:
 - "definitional": "X means Y" (necessary and sufficient)
 - "every": the text says every / each / all / any X has it, or states it unconditionally of the kind
@@ -377,7 +384,9 @@ class ClaimExtractor:
                 claim["confidence"] = "low"
                 claim["note"] = (claim["note"] + " [quote not found in source]").strip()
             out.append(claim)
-        return out
+        # Enumerations, exceptions and purposes (rules 24/25), any genre.
+        from . import provision_structure as ps
+        return ps.apply_hygiene(ps.structure_claims(out, passage))
 
     # A response cut off at max_tokens is truncated JSON: unparseable, so the
     # whole chunk's claims were lost (HTTP 500). Instead the passage is split
@@ -499,9 +508,28 @@ class ClaimExtractor:
                 if rejected_out is not None:
                     rejected_out.append(claim)
                 continue
+            out.append(claim)
+        # Provision structure (rules 24/25, spec 4.7/4.8, 4a-4c): limbs under
+        # one lead-in become one claim; exceptions and purposes attach to
+        # their parent; designations and lead-in-only quotes are marked.
+        from . import provision_structure as ps
+        out = ps.apply_hygiene(ps.structure_claims(out, passage))
+        located, cursor = [], 0
+        for claim in out:
             quote = claim["source_quote"]
-            unit = ls.locate(quote, units)
-            claim["locator"] = unit.locator if unit else (locator or "unknown")
+            # A repeated quote is credited to the occurrence at the reading
+            # cursor, not the first match (spec 4.8); the locator comes from
+            # the offset, so a quote that spans units still gets the unit it
+            # starts in, never "unknown" when a heading precedes it.
+            span = ps.place(quote, passage, cursor)
+            unit = None
+            if span:
+                cursor = span[0]
+                unit = ps.unit_at(span[0], units)
+            if unit is None or unit.locator == "unknown":
+                unit = ls.locate(quote, units) or unit
+            loc = unit.locator if unit is not None else ""
+            claim["locator"] = loc if loc and loc != "unknown" else (locator or "unknown")
             # Recitals state reasons; they bind nothing and define nothing.
             # A recital's "definition" (e.g. "they are covered by the
             # definition of biometric data only when ...") must never take
@@ -517,8 +545,8 @@ class ClaimExtractor:
                 scope = detect_scope(quote) or detect_scope(passage)
                 if scope:
                     claim["scope"] = scope
-            out.append(claim)
-        return out
+            located.append(claim)
+        return located
 
     def extract_text(
         self,

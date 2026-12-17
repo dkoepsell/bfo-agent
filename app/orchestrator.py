@@ -2930,7 +2930,45 @@ def create_app() -> Flask:
             job = jobs_store.append_claims(job_id, claims)
         except FileNotFoundError as e:
             return jsonify({"error": str(e)}), 404
+        # Record the extraction genre (and source format) the claims were
+        # read with, so a wrong auto-detection is visible on the job.
+        genre = next((c.get("genre") for c in claims if isinstance(c, dict) and c.get("genre")), None)
+        fmt = body.get("source_format")
+        if genre or fmt:
+            meta = job.setdefault("meta", {}) if isinstance(job.get("meta"), dict) else None
+            if meta is None:
+                job["meta"] = meta = {}
+            changed = False
+            if genre and meta.get("genre") != genre:
+                meta["genre"], changed = genre, True
+            if fmt and meta.get("source_format") != fmt:
+                meta["source_format"], changed = fmt, True
+            if changed:
+                job = jobs_store.save_job(job)
         return jsonify(jobs_store._job_summary(job))
+
+    @app.post("/extract/coverage")
+    def extract_coverage():
+        """Coverage pass (SPEC item 6): the sections and lettered paragraphs
+        of the source that no extracted claim falls under, grouped into
+        extraction batches the client re-prompts. Body: {text, locators,
+        act_id?, genre?, chunk_chars?}."""
+        from . import grounding, legal_source, provision_structure as ps
+        body = request.get_json(force=True) or {}
+        text = body.get("text") or ""
+        locators = [l for l in (body.get("locators") or []) if isinstance(l, str)]
+        if not text:
+            return jsonify({"error": "text is required"}), 400
+        genre = grounding.resolve_genre(body.get("genre"), text)
+        if not legal_source.is_legal_genre(genre):
+            return jsonify({"genre": genre, "gaps": [], "batches": []})
+        text, _fmt = legal_source.to_text(text)
+        quotes = [q for q in (body.get("quotes") or []) if isinstance(q, str)]
+        gaps = ps.coverage_gaps(text, locators, act_id=(body.get("act_id") or ""), quotes=quotes)
+        batches = ps.gap_batches(text, gaps, int(body.get("chunk_chars") or 8000))
+        return jsonify({"genre": genre,
+                        "gaps": [g["locator"] for g in gaps],
+                        "batches": batches})
 
     @app.post("/jobs/<job_id>/prioritize")
     def jobs_prioritize(job_id):

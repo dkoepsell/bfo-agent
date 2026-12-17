@@ -143,6 +143,7 @@ def proposer_utterance(claim: dict) -> str:
         lines.append(f"SOURCE SENTENCE: \"{claim['source_sentence']}\"")
     if claim.get("alternatives"):
         lines.append("ALTERNATIVES (not a conjunction): " + "; ".join(claim["alternatives"]))
+    lines += structure_lines(claim)
     return "\n".join(lines)
 
 
@@ -166,7 +167,37 @@ def _grounded_utterance(claim: dict, text: str) -> str:
     lines.append(meta)
     if claim.get("alternatives"):
         lines.append("ALTERNATIVES (not a conjunction): " + "; ".join(claim["alternatives"]))
+    lines += structure_lines(claim)
     return "\n".join(lines)
+
+
+def structure_lines(claim: dict) -> list[str]:
+    """The provision structure the proposer must build (rules 24/25):
+    lead-in, connective and limbs; the governing norm of a fragment; a
+    designation that must not become a definition. Empty when none."""
+    out = []
+    st = claim.get("structure")
+    if st:
+        conn = (st.get("connective") or "and").upper()
+        kind = st.get("kind") or "list"
+        how = {"alternatives": "ONE claim whose content is the UNION of the limbs (rule 24)",
+               "definition": "ONE definition: an equivalence with the UNION of the limbs",
+               "exception": "the limbs are an EXCEPTION to the norm in the lead-in (rule 25)",
+               "condition": "the limbs are CONDITIONS that trigger the norm (rule 25)",
+               "purpose": "the limbs are the norm's PURPOSE, not duties (rule 25)",
+               "list": "one norm per limb only if each limb is a full commitment"}.get(kind, "")
+        out.append(f"STRUCTURE: {kind}, limbs joined by {conn}: {how}")
+        out.append(f"LEAD-IN: \"{st.get('lead_in') or ''}\"")
+        for i, limb in enumerate(st.get("limbs") or [], 1):
+            out.append(f"  LIMB {i}: \"{limb}\"")
+    if claim.get("parent_quote"):
+        out.append(f"GOVERNING PROVISION (this claim qualifies it; never a standalone duty): "
+                   f"\"{claim['parent_quote']}\"")
+    d = claim.get("designation")
+    if d:
+        out.append(f"DESIGNATION: '{d.get('term')}' is defined in {d.get('cites')}: a pointer to "
+                   f"that provision, NOT a definition of the term here.")
+    return out
 
 
 def provenance_text(claim: dict) -> str:

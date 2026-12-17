@@ -183,11 +183,27 @@ _BLOCKS = {
 _LINE_AFTER = {"jlt": {"articletitle", "articlecaption"}}
 
 
+_CFR_SECTION_LINE = re.compile(r"(?m)^\s*§\s*\d+\.\d+[a-z]?\b")
+_CFR_STRUCT_HEAD = re.compile(r"(?m)^\s*(?:PART\s+\d+\s*[-–—]|Subpart\s+[A-Z]{1,2}\s*[-–—])")
+
+
+def is_cfr_plaintext(text: str) -> bool:
+    """Plain text laid out as CFR: section lines "§ 107.31 ..." (two or
+    more), or one with a PART/Subpart heading."""
+    sample = (text or "")[:400_000]
+    secs = len(_CFR_SECTION_LINE.findall(sample))
+    return secs >= 2 or (secs >= 1 and bool(_CFR_STRUCT_HEAD.search(sample)))
+
+
 def detect_format(raw: str) -> str:
-    """"formex" | "akn" | "jlt" | "ecfr" | "xhtml" | "text"."""
+    """"formex" | "akn" | "jlt" | "ecfr" | "xhtml" | "cfr-text" | "text".
+
+    "cfr-text": plain text with CFR structure (two or more "§ 107.31"
+    section lines, or a "PART 107—" / "Subpart A—" heading with one): a
+    legislation source even though it carries no markup."""
     head = (raw or "").lstrip()[:5000]
     if not head.startswith("<"):
-        return "text"
+        return "cfr-text" if is_cfr_plaintext(raw or "") else "text"
     low = head.lower()
     if "<akomantoso" in low:
         return "akn"
@@ -334,8 +350,8 @@ def to_text(raw: str) -> tuple[str, str]:
     be parsed falls back to its tag-stripped text (format "text"), which the
     reader then treats as unstructured where it finds no headings."""
     fmt = detect_format(raw)
-    if fmt == "text":
-        return raw, "text"
+    if fmt in ("text", "cfr-text"):
+        return raw, fmt
     try:
         if fmt == "xhtml":
             return _html_to_text(raw), fmt
@@ -393,6 +409,30 @@ def classify_kind(text: str) -> str:
     return "other"
 
 
+_POINT_RANK = {"lower": 0, "num": 1, "roman": 2, "upper": 3}
+_ROMAN_TOK = re.compile(r"^(?:i{1,3}|iv|v|vi{1,3}|ix|x|xi{1,3}|xiv|xv|xvi{1,3}|xix|xx)$")
+
+
+def _point_level(tok: str, stack: list[tuple[str, str]]) -> str:
+    """Level of a point token: "a" lower, "1" num, "ii" roman, "A" upper.
+    "i", "v", "x" are letters when they follow "h", "u", "w" at the letter
+    level, roman numerals when a numbered point is open."""
+    if tok.isdigit():
+        return "num"
+    if tok.isupper():
+        return "upper"
+    if _ROMAN_TOK.match(tok):
+        prev_letter = next((t for lv, t in reversed(stack) if lv == "lower"), None)
+        if len(tok) == 1 and prev_letter and ord(tok) == ord(prev_letter) + 1 \
+                and not any(lv == "num" for lv, _ in stack[stack.index(("lower", prev_letter)) + 1:]):
+            return "lower"
+        if any(lv in ("num", "roman") for lv, _ in stack):
+            return "roman"
+        if len(tok) > 1:
+            return "roman"
+    return "lower"
+
+
 def split_units(text: str, act_id: str = "", act_title: str = "",
                 language: str = "en", base_offset: int = 0,
                 initial_locator: str = "") -> list[SourceUnit]:
@@ -409,6 +449,9 @@ def split_units(text: str, act_id: str = "", act_title: str = "",
     units: list[SourceUnit] = []
     top = initial_locator or ""
     par = pnt = ""
+    # Nested points, outermost first: [(level, token)]. CFR nests
+    # (a) > (1) > (i) > (A); EU text uses one level under a paragraph.
+    stack: list[tuple[str, str]] = []
     cur_start: int | None = None
     cur_loc = ""
     preamble = not top or top.startswith("rec_")
@@ -440,12 +483,14 @@ def split_units(text: str, act_id: str = "", act_title: str = "",
         if h and len(stripped) < 200:
             flush(start)
             top, par, pnt = h[0], "", ""
+            stack = []
             preamble = False
             continue
         if preamble and _ENACTING.search(stripped):
             flush(start)
             preamble = False
             top, par, pnt = "", "", ""
+            stack = []
             cur_loc, cur_start = "", start
             continue
         if preamble:
@@ -461,10 +506,15 @@ def split_units(text: str, act_id: str = "", act_title: str = "",
             flush(start)
             if m_par:
                 par, pnt = m_par.group(1), ""
+                stack = []
             elif m_pnt:
                 pnt = m_pnt.group(1)
-            parts = [p for p in (top, f"par_{par}" if par else "",
-                                 f"pnt_{pnt}" if pnt else "") if p]
+                lv = _point_level(pnt, stack)
+                while stack and _POINT_RANK[stack[-1][0]] >= _POINT_RANK[lv]:
+                    stack.pop()
+                stack.append((lv, pnt))
+            parts = [p for p in (top, f"par_{par}" if par else "") if p] + \
+                [f"pnt_{t}" for _, t in stack]
             cur_loc = "/".join(parts)
             cur_start = start
     flush(len(text))

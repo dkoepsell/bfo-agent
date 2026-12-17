@@ -178,6 +178,11 @@ def detect_genre(text: str) -> str:
     least two independent signals."""
     if not text:
         return "philosophy"
+    # Plain-text CFR (and similar codified regulations) is legislation on its
+    # structure alone: its modals are "must"/"may not", not "shall", and it
+    # carries no enacting formula, so the signal count below misses it.
+    if legal_source.is_cfr_plaintext(text):
+        return "legislation"
     sample = text[:200_000]
     words = max(1, len(sample.split()))
     signals = 0

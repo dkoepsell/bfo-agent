@@ -1,0 +1,45 @@
+PART 107—SMALL UNMANNED AIRCRAFT SYSTEMS
+Subpart A—General
+§ 107.3 Definitions.
+The following definitions apply to this part. If there is a conflict between the definitions in this part and definitions specified in § 1.1 of this chapter, the definitions in this part control for purposes of this part:
+Control station means an interface used by the remote pilot to control the flight path of the small unmanned aircraft.
+Small unmanned aircraft means an unmanned aircraft weighing less than 55 pounds on takeoff, including everything that is on board or otherwise attached to the aircraft.
+Visual observer means a person who is designated by the remote pilot in command to assist the remote pilot in command and the person manipulating the flight controls of the small UAS to see and avoid other air traffic or objects aloft or on the ground.
+§ 107.7 Inspection, testing, and demonstration of compliance.
+(a) A remote pilot in command, owner, or person manipulating the flight controls of a small unmanned aircraft system must, upon request, make available to the Administrator:
+(1) The remote pilot certificate with a small UAS rating; and
+(2) Any other document, record, or report required to be kept under the regulations of this chapter.
+(b) The remote pilot in command, visual observer, owner, operator, or person manipulating the flight controls of a small unmanned aircraft system must, upon request, allow the Administrator to make any test or inspection of the small unmanned aircraft system, the remote pilot in command, the person manipulating the flight controls of a small unmanned aircraft system, and, if applicable, the visual observer to determine compliance with this part.
+§ 107.9 Accident reporting.
+No later than 10 calendar days after an operation that meets the criteria of either paragraph (a) or (b) of this section, a remote pilot in command must report to the FAA, in a manner acceptable to the Administrator, any operation of the small unmanned aircraft involving at least:
+(a) Serious injury to any person or any loss of consciousness; or
+(b) Damage to any property, other than the small unmanned aircraft, unless one of the following conditions is satisfied:
+(1) The cost of repair (including materials and labor) does not exceed $500; or
+(2) The fair market value of the property does not exceed $500 in the event of total loss.
+Subpart B—Operating Rules
+§ 107.29 Daylight operation.
+(a) No person may operate a small unmanned aircraft system during night.
+(b) No person may operate a small unmanned aircraft system during periods of civil twilight unless the small unmanned aircraft has lighted anti-collision lighting visible for at least 3 statute miles.
+(c) For purposes of paragraph (b) of this section, civil twilight refers to the following:
+(1) Except for Alaska, a period of time that begins 30 minutes before official sunrise and ends at official sunrise;
+(2) Except for Alaska, a period of time that begins at official sunset and ends 30 minutes after official sunset; and
+(3) In Alaska, the period of civil twilight as defined in the Air Almanac.
+§ 107.51 Operating limitations for small unmanned aircraft.
+A remote pilot in command and the person manipulating the flight controls of the small unmanned aircraft system must comply with all of the following operating limitations when operating a small unmanned aircraft system:
+(a) The groundspeed of the small unmanned aircraft may not exceed 87 knots (100 miles per hour).
+(b) The altitude of the small unmanned aircraft cannot be higher than 400 feet above ground level, unless the small unmanned aircraft:
+(1) Is flown within a 400-foot radius of a structure; and
+(2) Does not fly higher than 400 feet above the structure's immediate uppermost limit.
+(c) The minimum flight visibility, as observed from the location of the control station must be no less than 3 statute miles.
+Subpart C—Remote Pilot Certification
+§ 107.65 Aeronautical knowledge recency.
+A person may not operate a small unmanned aircraft system unless that person has completed one of the following, within the previous 24 calendar months:
+(a) Passed an initial aeronautical knowledge test covering the areas of knowledge specified in § 107.73(a);
+(b) Passed a recurrent aeronautical knowledge test covering the areas of knowledge specified in § 107.73(b); or
+(c) If a person holds a pilot certificate (other than a student pilot certificate) issued under part 61 of this chapter and meets the flight review requirements specified in § 61.56, passed either an initial or recurrent training course covering the areas of knowledge specified in § 107.74(a) or (b) in a manner acceptable to the Administrator.
+Subpart D—Waivers
+§ 107.205 List of regulations subject to waiver.
+A certificate of waiver issued pursuant to § 107.200 may authorize a deviation from the following regulations of this subpart:
+(a) Section 107.25—Operation from a moving vehicle or aircraft. However, no waiver of this provision will be issued to allow the carriage of property of another by aircraft for compensation or hire.
+(b) Section 107.29—Daylight operation.
+(c) Section 107.31—Visual line of sight aircraft operation.
