@@ -406,6 +406,28 @@ FREE_JOB_QUOTA = int(os.getenv("FREE_JOB_QUOTA", "1"))
 # resamples multiply calls). 0 disables the ceiling.
 FREE_JOB_TOKEN_CAP = int(os.getenv("FREE_JOB_TOKEN_CAP", "200000"))
 
+# ----- Login: members (shared library) vs guests (own key, no storage) -----
+# When true every non-/auth, non-/health request needs a logged-in member or
+# guest. Default ON so a deploy without the env var is never left open; the
+# test suite turns it off for the legacy route tests (tests/conftest.py).
+AUTH_REQUIRED = os.getenv("AUTH_REQUIRED", "true").lower() in ("1", "true", "yes")
+# Only these emails may hold member accounts (the shared ontology library).
+# Comma-separated; set on the server, never committed.
+MEMBER_EMAILS = frozenset(
+    e.strip().lower() for e in os.getenv("MEMBER_EMAILS", "").split(",")
+    if e.strip()
+)
+# Guests: their private scratch library + jobs are purged after this long
+# (or immediately on sign-out).
+GUEST_TTL_HOURS = float(os.getenv("GUEST_TTL_HOURS", "24"))
+# Cap on concurrent guest sessions (each guest library holds owlready worlds
+# in RAM on a 4 GB box). New guest sign-ins are refused past this.
+GUEST_MAX_ACTIVE = int(os.getenv("GUEST_MAX_ACTIVE", "3"))
+GUEST_LIBS_DIR = DATA_DIR / "guest_libs"
+# Session cookie: Secure only behind HTTPS (Caddy); off for local http dev.
+SESSION_COOKIE_SECURE = os.getenv(
+    "SESSION_COOKIE_SECURE", "true").lower() in ("1", "true", "yes")
+
 WORKING_NS = "http://davidkoepsell.com/bfo-agent/working#"
 
 SESSIONS_DIR.mkdir(parents=True, exist_ok=True)

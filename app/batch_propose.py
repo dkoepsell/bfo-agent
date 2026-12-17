@@ -40,6 +40,12 @@ def _make_client(api_key: str | None = None):
     import anthropic  # imported lazily so this module needs no SDK to import
 
     if api_key is None:
+        # A guest scope pays with the guest's own key (app/scope.py).
+        from . import scope
+        sc = scope.current()
+        if sc is not None and sc.kind == scope.GUEST and sc.api_key:
+            api_key = sc.api_key
+    if api_key is None:
         config.require_api_key()
         api_key = config.ANTHROPIC_API_KEY
     return anthropic.Anthropic(api_key=api_key)

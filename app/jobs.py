@@ -172,7 +172,8 @@ def reset_claims_pending(job_id: str, claim_ids: list[int]) -> list[int]:
 
 # -------------------------------------------------------------- CRUD
 def create_job(name: str, meta: Optional[dict] = None,
-               ontology: Optional[str] = None) -> dict:
+               ontology: Optional[str] = None,
+               owner: Optional[dict] = None) -> dict:
     """Create a new empty job.
 
     ``ontology`` binds the job to the library ontology its claims belong to.
@@ -180,13 +181,19 @@ def create_job(name: str, meta: Optional[dict] = None,
     orchestrator._job_ontology_guard), so switching the active ontology can
     never route one job's claims into another ontology. None leaves the job
     unbound, and an unbound job refuses to feed until it is bound
-    explicitly (bind_ontology)."""
+    explicitly (bind_ontology).
+
+    ``owner`` = {"kind": "member"|"guest", "user_id": int|None}. It decides
+    which library the job's ontology lives in (shared member library vs the
+    guest's private scratch library) and who may see the job. A job with no
+    owner (created before logins, or via the CLI) is a member job."""
     with _file_lock:
         job_id = _new_job_id()
         job = {
             "job_id": job_id,
             "name": name,
             "ontology": ontology,
+            "owner": owner,
             "created_at": _now(),
             "updated_at": _now(),
             "session_id": f"feed_{_safe_slug(name)}_{job_id[4:10]}",
@@ -264,6 +271,8 @@ def _job_summary(job: dict) -> dict:
         "created_at": job["created_at"],
         "updated_at": job["updated_at"],
         "counts": counts,
+        "ontology": job.get("ontology"),
+        "owner": job.get("owner"),
     }
 
 

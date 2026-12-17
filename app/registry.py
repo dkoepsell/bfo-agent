@@ -108,13 +108,17 @@ class OntologyRegistry:
         self,
         bfo_path: Path,
         library_root: Path,
-        active_name: str,
+        active_name: str | None,
+        allow_empty: bool = False,
     ):
         self._bfo_path = Path(bfo_path)
         self._library_root = Path(library_root)
         self._active_name = active_name
         self._managers: dict[str, OntologyManager] = {}
         self._manifests: dict[str, dict] = {}
+        # allow_empty: a guest's private scratch library starts with no
+        # ontologies; its active name is set when the first one is created.
+        self._allow_empty = allow_empty
         self._discover_and_load()
 
     # ------------------------------------------------------------------
@@ -143,6 +147,10 @@ class OntologyRegistry:
             except Exception as e:
                 print(f"[registry] failed to load {entry.name}: {e}")
 
+        if self._allow_empty and (self._active_name is None
+                                  or self._active_name not in self._managers):
+            self._active_name = next(iter(sorted(self._managers)), None)
+            return
         if self._active_name not in self._managers:
             raise RuntimeError(
                 f"Active ontology '{self._active_name}' not found in library. "
@@ -192,12 +200,32 @@ class OntologyRegistry:
     # Public API
     # ------------------------------------------------------------------
 
+    @property
+    def library_root(self) -> Path:
+        return self._library_root
+
+    def list_names(self) -> list[str]:
+        return sorted(self._managers)
+
     def active_name(self) -> str:
+        """The active ontology for the current caller.
+
+        A per-request / per-job override (app/scope.py) wins when it names a
+        loaded ontology, so two members (or a member's job and another
+        member's UI) can each work in a different ontology without touching
+        the global active.txt."""
+        from .scope import active_override
+        override = active_override.get()
+        if override is not None and override in self._managers:
+            return override
         return self._active_name
 
     def active_manager(self) -> OntologyManager:
         """Return the OntologyManager for the active (writable) ontology."""
-        return self._managers[self._active_name]
+        name = self.active_name()
+        if name not in self._managers:
+            raise OntologyNotFoundError(name)
+        return self._managers[name]
 
     def get(self, name: str) -> OntologyManager:
         """Return the manager for any loaded ontology. Raises if unknown."""
@@ -213,7 +241,7 @@ class OntologyRegistry:
         resolves the active ontology.
         """
         if name is None:
-            name = self._active_name
+            name = self.active_name()
         manifest = self._manifests.get(name) or {}
         value = manifest.get("fidelity")
         if value in ("faithful", "curated"):
@@ -236,7 +264,7 @@ class OntologyRegistry:
         from . import recognition as rec
 
         if name is None:
-            name = self._active_name
+            name = self.active_name()
         elif name not in self._manifests:
             raise OntologyNotFoundError(name)
         manifest = self._manifests.get(name) or {}
@@ -491,7 +519,7 @@ class OntologyRegistry:
             }
             result.append({
                 "name": name,
-                "active": name == self._active_name,
+                "active": name == self.active_name(),
                 "manifest": manifest,
                 "stats": live_stats,
             })
@@ -624,6 +652,8 @@ class OntologyRegistry:
         # Instantiate a manager, which will bootstrap working.owl from
         # BFO + seeds since working.owl does not yet exist.
         self._load_one(target)
+        if self._active_name is None:
+            self._active_name = target.name
 
         return dict(manifest)
 
@@ -718,7 +748,7 @@ class OntologyRegistry:
 
         if name not in self._managers:
             raise OntologyNotFoundError(name)
-        if name == self._active_name:
+        if name == self._active_name or name == self.active_name():
             raise ValueError(
                 f"Cannot delete active ontology {name!r}. "
                 f"Activate a different ontology first."
@@ -921,6 +951,8 @@ class OntologyRegistry:
         # Register in the live registry. Use _load_one which now
         # tolerates an existing working.owl (post phase-4 fix).
         self._load_one(target)
+        if self._active_name is None:
+            self._active_name = target.name
 
         return dict(manifest)
 
