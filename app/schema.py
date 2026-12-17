@@ -15,6 +15,39 @@ def _new_id(prefix: str) -> str:
     return f"{prefix}_{uuid4().hex[:12]}"
 
 
+class QuantityConstraint(BaseModel):
+    """A measured bound the source states on a class (app/quantities.py).
+
+    Written as ``C SubClassOf bearer_of some (Q and hasValueIn<Unit> some
+    decimal[facet value])`` (path 'bearer'), or through a participant
+    (path 'participant': ``C SubClassOf has_participant some (P and
+    bearer_of some (...))``), so the reasoner can test the bound. Any
+    genre: a weight limit, a dose, a tolerance, an age, a deadline."""
+    quality: str = Field(..., description="Label of the measured quality, e.g. 'takeoff weight'")
+    quality_iri: Optional[str] = Field(None, description="IRI of an existing quality class to reuse")
+    quality_bfo: str = Field("BFO_0000019", description="BFO class for a new quality class "
+                             "(BFO_0000019 quality, BFO_0000016 disposition, BFO_0000038 temporal interval)")
+    comparator: Literal["lt", "le", "gt", "ge", "eq", "range"]
+    value: float
+    value_high: Optional[float] = Field(None, description="Upper bound when comparator is 'range'")
+    unit: str = Field(..., description="Unit, e.g. 'pound', 'knot', 'calendar day', 'mg/kg'")
+    path: Literal["bearer", "participant"] = "bearer"
+    # "conduct": the bound limits what may be done ("may not exceed 87
+    # knots"), so a violation class is minted too (SPEC 4.6). "kind": the
+    # bound is part of what makes something a kind ("less than 55 pounds").
+    constrains: Literal["kind", "conduct"] = "kind"
+    participant: Optional[str] = Field(None, description="For path 'participant': IRI of the participant class")
+    source_span: Optional[str] = None
+
+    @field_validator("comparator", mode="before")
+    @classmethod
+    def _norm_comparator(cls, v):
+        alias = {"<": "lt", "<=": "le", "≤": "le", ">": "gt", ">=": "ge", "≥": "ge", "=": "eq",
+                 "less_than": "lt", "at_most": "le", "more_than": "gt", "at_least": "ge", "between": "range"}
+        v = (v or "").strip().lower() if isinstance(v, str) else v
+        return alias.get(v, v)
+
+
 class Entity(BaseModel):
     """A candidate entity proposed by the LLM.
 
@@ -73,6 +106,20 @@ class Entity(BaseModel):
     # Q1: a "can" relation the text states as a possibility, kept as an
     # annotation (bfoagent:possibleRelation) instead of a class-level axiom.
     possible_relations: list[str] = []
+    # Measured bounds stated in the source (any genre), written as datatype
+    # restrictions so the reasoner can test them (app/quantities.py).
+    quantity_constraints: list[QuantityConstraint] = []
+    # The source gives necessary AND sufficient conditions ("X means Y",
+    # "an X is a Y that ..."): the write path adds an owl:equivalentClass of
+    # the parent and this proposal's restrictions on the class, so the
+    # reasoner can classify instances, not only check them.
+    defined: bool = False
+    # SPEC-extraction-precision 4.3: the evidence tier of the source that
+    # states this entity's definition (binding | guidance | primary research
+    # | secondary | other). Clamped by provenance stamping to the claim's
+    # source tier: a definition is never credited above the tier that states it.
+    evidence_tier: Optional[Literal["binding", "guidance", "primary research",
+                                    "secondary", "other"]] = None
 
 
 class Relation(BaseModel):

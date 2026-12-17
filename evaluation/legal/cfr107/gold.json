@@ -1,0 +1,1340 @@
+{
+ "_about": "Part 107 gold for scripts/extraction_scorecard.py --gold, built from reference/p107.ttl by build_gold.py. Do not edit by hand; edit the reference.",
+ "source": "14 CFR Part 107 (eCFR, current 16 Dec 2026)",
+ "classes": [
+  {
+   "label": "107.9 serious injury event",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.9(a)"
+  },
+  {
+   "label": "ATC authorization",
+   "bfo": "BFO_0000031",
+   "source": "14 CFR 107.41"
+  },
+  {
+   "label": "ATC authorization grant",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.41"
+  },
+  {
+   "label": "Category 1 eligible small unmanned aircraft",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 107.110"
+  },
+  {
+   "label": "Category 2 eligible small unmanned aircraft",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 107.115, 107.120"
+  },
+  {
+   "label": "Category 3 eligible small unmanned aircraft",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 107.125, 107.130"
+  },
+  {
+   "label": "Category 4 eligible small unmanned aircraft",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 107.140"
+  },
+  {
+   "label": "Class B airspace",
+   "bfo": "BFO_0000029",
+   "source": "14 CFR 71.41"
+  },
+  {
+   "label": "Class C airspace",
+   "bfo": "BFO_0000029",
+   "source": "14 CFR 71.51"
+  },
+  {
+   "label": "Class D airspace",
+   "bfo": "BFO_0000029",
+   "source": "14 CFR 71.61"
+  },
+  {
+   "label": "Class E surface area",
+   "bfo": "BFO_0000029",
+   "source": "14 CFR 107.41, 71.71"
+  },
+  {
+   "label": "FAA Administrator office role",
+   "bfo": "BFO_0000023",
+   "source": "49 U.S.C. 106(f); 14 CFR 107.200"
+  },
+  {
+   "label": "FAA serious injury",
+   "bfo": "BFO_0000040",
+   "source": "AC 107-2A, 4.4 (guidance construing 14 CFR 107.9(a)); 14 CFR 107.9 itself leaves the term undefined"
+  },
+  {
+   "label": "NTSB serious injury",
+   "bfo": "BFO_0000040",
+   "source": "49 CFR 830.2"
+  },
+  {
+   "label": "NTSB unmanned aircraft accident",
+   "bfo": "BFO_0000015",
+   "source": "49 CFR 830.2 (unmanned aircraft accident)"
+  },
+  {
+   "label": "RPIC designation act",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.19(a)"
+  },
+  {
+   "label": "accepted declaration of compliance",
+   "bfo": "BFO_0000031",
+   "source": "14 CFR 107.160(b), (d)"
+  },
+  {
+   "label": "aeronautical knowledge test",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.73"
+  },
+  {
+   "label": "age",
+   "bfo": "BFO_0000019",
+   "source": "14 CFR 107.61(a)"
+  },
+  {
+   "label": "aircraft",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 1.1 (aircraft)"
+  },
+  {
+   "label": "airport, heliport, or seaplane base",
+   "bfo": "BFO_0000029",
+   "source": "14 CFR 107.43"
+  },
+  {
+   "label": "airspace region",
+   "bfo": "BFO_0000029",
+   "source": "14 CFR part 71"
+  },
+  {
+   "label": "airworthiness certificate",
+   "bfo": "BFO_0000031",
+   "source": "14 CFR 107.140"
+  },
+  {
+   "label": "altitude above ground level",
+   "bfo": "BFO_0000019",
+   "source": "14 CFR 107.51(b)"
+  },
+  {
+   "label": "altitude limit exceedance",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.51(b)"
+  },
+  {
+   "label": "anti-collision lighting",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 107.29"
+  },
+  {
+   "label": "anti-collision visibility function",
+   "bfo": "BFO_0000034",
+   "source": "14 CFR 107.29(a)(2)"
+  },
+  {
+   "label": "anti-collision visibility function, 3 statute miles",
+   "bfo": "BFO_0000034",
+   "source": "14 CFR 107.29(a)(2)"
+  },
+  {
+   "label": "applicant meeting the minimum age",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 107.61(a)"
+  },
+  {
+   "label": "approved flight manual",
+   "bfo": "BFO_0000031",
+   "source": "14 CFR 107.140(b)"
+  },
+  {
+   "label": "beyond visual line of sight operation",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.31, 107.205; proposed part 108"
+  },
+  {
+   "label": "bodily injury",
+   "bfo": "BFO_0000040",
+   "source": "14 CFR 107.9(a); 49 CFR 830.2"
+  },
+  {
+   "label": "careless or reckless operation",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.23"
+  },
+  {
+   "label": "carriage of property for compensation",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.25(b), 107.205(b)"
+  },
+  {
+   "label": "certificate of waiver",
+   "bfo": "BFO_0000031",
+   "aliases": [
+    "waiver"
+   ],
+   "source": "14 CFR 107.200, 107.205"
+  },
+  {
+   "label": "certificate of waiver holder role",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.200(c)"
+  },
+  {
+   "label": "certificate surrender",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.79"
+  },
+  {
+   "label": "certificate suspension or revocation",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.57, 107.59; 49 U.S.C. 44709"
+  },
+  {
+   "label": "civil twilight",
+   "bfo": "BFO_0000038",
+   "source": "14 CFR 107.29(c)"
+  },
+  {
+   "label": "civil twilight operation",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.29(b)"
+  },
+  {
+   "label": "command and control link equipment",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 107.3 (small UAS: communication links)"
+  },
+  {
+   "label": "control station",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 107.3 (small UAS: components that control the aircraft)"
+  },
+  {
+   "label": "controlled airspace for Part 107",
+   "bfo": "BFO_0000029",
+   "source": "14 CFR 107.41"
+  },
+  {
+   "label": "corrective lenses",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 107.3"
+  },
+  {
+   "label": "covered structure",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 107.39(b)"
+  },
+  {
+   "label": "declaration of compliance",
+   "bfo": "BFO_0000031",
+   "aliases": [
+    "DOC"
+   ],
+   "source": "14 CFR 107.3, 107.160"
+  },
+  {
+   "label": "declaration of compliance acceptance",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.160(b)"
+  },
+  {
+   "label": "declaration of compliance holder role",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.120(b), 107.160, 107.165"
+  },
+  {
+   "label": "declaration of compliance rescission",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.160(d)"
+  },
+  {
+   "label": "declaration of compliance submission",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.160(a)"
+  },
+  {
+   "label": "direct participant role",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.39(a)"
+  },
+  {
+   "label": "disqualifying medical condition",
+   "bfo": "BFO_0000016",
+   "source": "14 CFR 107.17"
+  },
+  {
+   "label": "duty not to continue unsafe flight",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.15(b)"
+  },
+  {
+   "label": "duty not to operate over unprotected people",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.39"
+  },
+  {
+   "label": "duty to comply with waiver conditions",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.200(c)"
+  },
+  {
+   "label": "duty to contain hazard on loss of control",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.19(c)"
+  },
+  {
+   "label": "duty to hold a remote pilot certificate",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.12"
+  },
+  {
+   "label": "duty to light the aircraft at night and civil twilight",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.29"
+  },
+  {
+   "label": "duty to maintain aeronautical knowledge recency",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.65"
+  },
+  {
+   "label": "duty to maintain product support and notification",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.120(b)(3), 107.130(b)(3)"
+  },
+  {
+   "label": "duty to maintain visual line of sight",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.31"
+  },
+  {
+   "label": "duty to observe operating limitations",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.51"
+  },
+  {
+   "label": "duty to obtain ATC authorization",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.41"
+  },
+  {
+   "label": "duty to perform preflight actions",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.49"
+  },
+  {
+   "label": "duty to present certificate and records",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.7(a)"
+  },
+  {
+   "label": "duty to relabel before flight over people",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.135"
+  },
+  {
+   "label": "duty to report a safety event",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.9"
+  },
+  {
+   "label": "duty to report change of address",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.77(c)"
+  },
+  {
+   "label": "duty to retain compliance records",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.165"
+  },
+  {
+   "label": "duty to yield right of way",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.37"
+  },
+  {
+   "label": "exposed rotating part",
+   "bfo": "BFO_0000024",
+   "source": "14 CFR 107.110, 107.120(a)(2)"
+  },
+  {
+   "label": "flight visibility",
+   "bfo": "BFO_0000019",
+   "source": "14 CFR 107.51(c); 1.1"
+  },
+  {
+   "label": "flight visibility shortfall operation",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.51(c)"
+  },
+  {
+   "label": "groundspeed",
+   "bfo": "BFO_0000019",
+   "source": "14 CFR 107.51(a)"
+  },
+  {
+   "label": "groundspeed limit exceedance",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.51(a)"
+  },
+  {
+   "label": "hazardous material",
+   "bfo": "BFO_0000040",
+   "source": "14 CFR 107.36"
+  },
+  {
+   "label": "horizontal cloud clearance shortfall operation",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.51(d)(2)"
+  },
+  {
+   "label": "horizontal distance from cloud",
+   "bfo": "BFO_0000019",
+   "source": "14 CFR 107.51(d)(2)"
+  },
+  {
+   "label": "human being",
+   "bfo": "BFO_0000030"
+  },
+  {
+   "label": "impact energy transfer disposition",
+   "bfo": "BFO_0000016",
+   "source": "14 CFR 107.120(a)(1), 107.130(a)(1)"
+  },
+  {
+   "label": "internal organ injury",
+   "bfo": "BFO_0000040",
+   "source": "49 CFR 830.2 (serious injury)(4)"
+  },
+  {
+   "label": "loss of control event",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.19(c)"
+  },
+  {
+   "label": "means of compliance",
+   "bfo": "BFO_0000031",
+   "source": "14 CFR 107.155"
+  },
+  {
+   "label": "multiple-aircraft operation by one person",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.35"
+  },
+  {
+   "label": "night",
+   "bfo": "BFO_0000038",
+   "source": "14 CFR 1.1 (night); 107.29"
+  },
+  {
+   "label": "night operation",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.29(a)"
+  },
+  {
+   "label": "open-air assembly",
+   "bfo": "BFO_0000027",
+   "source": "14 CFR 107.110, 107.115(b), 107.125(b); FAA preamble 86 FR 4314"
+  },
+  {
+   "label": "operating category label",
+   "bfo": "BFO_0000040",
+   "source": "14 CFR 107.120(b)(1), 107.135"
+  },
+  {
+   "label": "operating instructions",
+   "bfo": "BFO_0000031",
+   "source": "14 CFR 107.120(b)(2)"
+  },
+  {
+   "label": "operation carrying hazardous material",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.36"
+  },
+  {
+   "label": "operation from a moving aircraft",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.25(a)"
+  },
+  {
+   "label": "operation from a moving vehicle",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.25"
+  },
+  {
+   "label": "operation in a prohibited or restricted area",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.45"
+  },
+  {
+   "label": "operation in controlled airspace",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.41"
+  },
+  {
+   "label": "operation over an open-air assembly",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.110, 107.115(b), 107.125(b)"
+  },
+  {
+   "label": "operation over human beings",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.39, 107.100"
+  },
+  {
+   "label": "operation over moving vehicles",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.145"
+  },
+  {
+   "label": "organization",
+   "bfo": "BFO_0000027"
+  },
+  {
+   "label": "person manipulating the controls role",
+   "bfo": "BFO_0000023",
+   "aliases": [
+    "person manipulating the controls"
+   ],
+   "source": "14 CFR 107.12(b), 107.51"
+  },
+  {
+   "label": "power to deny, suspend, or revoke for drug or alcohol offenses",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.57, 107.59"
+  },
+  {
+   "label": "power to inspect and test",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.7(b), (c)"
+  },
+  {
+   "label": "power to rescind a declaration of compliance",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.160(d)"
+  },
+  {
+   "label": "power to waive Part 107 requirements",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.200, 107.205"
+  },
+  {
+   "label": "preflight assessment",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.49"
+  },
+  {
+   "label": "preflight condition check",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.15, 107.49(c)-(e)"
+  },
+  {
+   "label": "prohibited or restricted area",
+   "bfo": "BFO_0000029",
+   "source": "14 CFR 107.45"
+  },
+  {
+   "label": "property damage magnitude",
+   "bfo": "BFO_0000019",
+   "source": "14 CFR 107.9(b)"
+  },
+  {
+   "label": "property item",
+   "bfo": "BFO_0000040",
+   "source": "14 CFR 107.9(b)"
+  },
+  {
+   "label": "recurrent training",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.65, 107.74"
+  },
+  {
+   "label": "remote identification broadcast",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 89.110, 89.115; 107.110, 107.115(b)"
+  },
+  {
+   "label": "remote pilot certificate document",
+   "bfo": "BFO_0000040",
+   "source": "14 CFR 107.7(a)"
+  },
+  {
+   "label": "remote pilot certificate holder role",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.61, 107.63"
+  },
+  {
+   "label": "remote pilot certificate issuance",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.63"
+  },
+  {
+   "label": "remote pilot certificate with a small UAS rating",
+   "bfo": "BFO_0000031",
+   "aliases": [
+    "remote pilot certificate"
+   ],
+   "source": "14 CFR 107.12, 107.63"
+  },
+  {
+   "label": "remote pilot in command role",
+   "bfo": "BFO_0000023",
+   "aliases": [
+    "remote pilot in command",
+    "RPIC"
+   ],
+   "source": "14 CFR 107.3, 107.19"
+  },
+  {
+   "label": "reportable bone fracture",
+   "bfo": "BFO_0000040",
+   "source": "49 CFR 830.2 (serious injury)(2)"
+  },
+  {
+   "label": "reportable burn",
+   "bfo": "BFO_0000040",
+   "source": "49 CFR 830.2 (serious injury)(5)"
+  },
+  {
+   "label": "reportable property damage event",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.9(b)"
+  },
+  {
+   "label": "safety defect",
+   "bfo": "BFO_0000016",
+   "source": "14 CFR 107.120(a)(3), 107.130(a)(3)"
+  },
+  {
+   "label": "safety event report",
+   "bfo": "BFO_0000031",
+   "source": "14 CFR 107.9"
+  },
+  {
+   "label": "safety event report submission",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.9"
+  },
+  {
+   "label": "severe hemorrhage or nerve, muscle, or tendon damage",
+   "bfo": "BFO_0000040",
+   "source": "49 CFR 830.2 (serious injury)(3)"
+  },
+  {
+   "label": "small UAS flight operation",
+   "bfo": "BFO_0000015",
+   "aliases": [
+    "small UAS operation",
+    "operation of a small unmanned aircraft"
+   ],
+   "source": "14 CFR 107.1, 107.19"
+  },
+  {
+   "label": "small UAS operator role",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.7(b), 107.19(a)"
+  },
+  {
+   "label": "small UAS owner role",
+   "bfo": "BFO_0000023",
+   "source": "14 CFR 107.7(b), 107.13; part 48"
+  },
+  {
+   "label": "small unmanned aircraft",
+   "bfo": "BFO_0000030",
+   "aliases": [
+    "small UA",
+    "small drone"
+   ],
+   "source": "14 CFR 107.3"
+  },
+  {
+   "label": "small unmanned aircraft system",
+   "bfo": "BFO_0000027",
+   "aliases": [
+    "small UAS",
+    "sUAS"
+   ],
+   "source": "14 CFR 107.3"
+  },
+  {
+   "label": "takeoff weight",
+   "bfo": "BFO_0000019",
+   "source": "14 CFR 107.3 (small unmanned aircraft)"
+  },
+  {
+   "label": "unmanned aircraft",
+   "bfo": "BFO_0000030",
+   "aliases": [
+    "UA",
+    "drone",
+    "unmanned aerial vehicle"
+   ],
+   "source": "14 CFR 107.3; 49 U.S.C. 44801(11)"
+  },
+  {
+   "label": "vehicle",
+   "bfo": "BFO_0000030",
+   "source": "14 CFR 107.25, 107.145"
+  },
+  {
+   "label": "vertical cloud clearance shortfall operation",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.51(d)(1)"
+  },
+  {
+   "label": "vertical distance below cloud",
+   "bfo": "BFO_0000019",
+   "source": "14 CFR 107.51(d)(1)"
+  },
+  {
+   "label": "visual line of sight operation",
+   "bfo": "BFO_0000015",
+   "aliases": [
+    "visual line of sight aircraft operation"
+   ],
+   "source": "14 CFR 107.31"
+  },
+  {
+   "label": "visual observer role",
+   "bfo": "BFO_0000023",
+   "aliases": [
+    "visual observer"
+   ],
+   "source": "14 CFR 107.3, 107.33"
+  },
+  {
+   "label": "waiver issuance",
+   "bfo": "BFO_0000015",
+   "source": "14 CFR 107.200"
+  }
+ ],
+ "axioms": [
+  {
+   "subject": "107.9 serious injury event",
+   "property": "subClassOf",
+   "filler": "process"
+  },
+  {
+   "subject": "ATC authorization",
+   "property": "subClassOf",
+   "filler": "ODP001_0001001"
+  },
+  {
+   "subject": "ATC authorization grant",
+   "property": "subClassOf",
+   "filler": "ODP001_0001000"
+  },
+  {
+   "subject": "Class B airspace",
+   "property": "subClassOf",
+   "filler": "controlled airspace for Part 107"
+  },
+  {
+   "subject": "Class C airspace",
+   "property": "subClassOf",
+   "filler": "controlled airspace for Part 107"
+  },
+  {
+   "subject": "Class D airspace",
+   "property": "subClassOf",
+   "filler": "controlled airspace for Part 107"
+  },
+  {
+   "subject": "Class E surface area",
+   "property": "subClassOf",
+   "filler": "controlled airspace for Part 107"
+  },
+  {
+   "subject": "FAA Administrator office role",
+   "property": "subClassOf",
+   "filler": "ODP002_0001000"
+  },
+  {
+   "subject": "RPIC designation act",
+   "property": "subClassOf",
+   "filler": "ODP002_0001002"
+  },
+  {
+   "subject": "accepted declaration of compliance",
+   "property": "subClassOf",
+   "filler": "declaration of compliance"
+  },
+  {
+   "subject": "aeronautical knowledge test",
+   "property": "subClassOf",
+   "filler": "process"
+  },
+  {
+   "subject": "age",
+   "property": "subClassOf",
+   "filler": "quality"
+  },
+  {
+   "subject": "age",
+   "property": "BFO_0000197",
+   "filler": "human being"
+  },
+  {
+   "subject": "aircraft",
+   "property": "subClassOf",
+   "filler": "object"
+  },
+  {
+   "subject": "airport, heliport, or seaplane base",
+   "property": "subClassOf",
+   "filler": "site"
+  },
+  {
+   "subject": "airspace region",
+   "property": "subClassOf",
+   "filler": "site"
+  },
+  {
+   "subject": "airworthiness certificate",
+   "property": "subClassOf",
+   "filler": "ODP001_0001001"
+  },
+  {
+   "subject": "altitude above ground level",
+   "property": "subClassOf",
+   "filler": "quality"
+  },
+  {
+   "subject": "altitude above ground level",
+   "property": "BFO_0000197",
+   "filler": "aircraft"
+  },
+  {
+   "subject": "anti-collision lighting",
+   "property": "subClassOf",
+   "filler": "object"
+  },
+  {
+   "subject": "anti-collision visibility function",
+   "property": "subClassOf",
+   "filler": "function"
+  },
+  {
+   "subject": "anti-collision visibility function",
+   "property": "BFO_0000197",
+   "filler": "anti-collision lighting"
+  },
+  {
+   "subject": "approved flight manual",
+   "property": "subClassOf",
+   "filler": "ODP001_0001001"
+  },
+  {
+   "subject": "bodily injury",
+   "property": "subClassOf",
+   "filler": "material entity"
+  },
+  {
+   "subject": "bodily injury",
+   "property": "BFO_0000176",
+   "filler": "human being"
+  },
+  {
+   "subject": "careless or reckless operation",
+   "property": "subClassOf",
+   "filler": "small UAS flight operation"
+  },
+  {
+   "subject": "carriage of property for compensation",
+   "property": "subClassOf",
+   "filler": "small UAS flight operation"
+  },
+  {
+   "subject": "certificate of waiver",
+   "property": "subClassOf",
+   "filler": "ODP001_0001001"
+  },
+  {
+   "subject": "certificate of waiver holder role",
+   "property": "subClassOf",
+   "filler": "ODP002_0001000"
+  },
+  {
+   "subject": "certificate surrender",
+   "property": "subClassOf",
+   "filler": "ODP002_0001003"
+  },
+  {
+   "subject": "certificate suspension or revocation",
+   "property": "subClassOf",
+   "filler": "ODP002_0001003"
+  },
+  {
+   "subject": "civil twilight",
+   "property": "subClassOf",
+   "filler": "one-dimensional temporal region"
+  },
+  {
+   "subject": "command and control link equipment",
+   "property": "subClassOf",
+   "filler": "object"
+  },
+  {
+   "subject": "control station",
+   "property": "subClassOf",
+   "filler": "object"
+  },
+  {
+   "subject": "controlled airspace for Part 107",
+   "property": "subClassOf",
+   "filler": "airspace region"
+  },
+  {
+   "subject": "corrective lenses",
+   "property": "subClassOf",
+   "filler": "object"
+  },
+  {
+   "subject": "covered structure",
+   "property": "subClassOf",
+   "filler": "object"
+  },
+  {
+   "subject": "declaration of compliance",
+   "property": "subClassOf",
+   "filler": "ODP001_0001001"
+  },
+  {
+   "subject": "declaration of compliance acceptance",
+   "property": "subClassOf",
+   "filler": "ODP001_0001000"
+  },
+  {
+   "subject": "declaration of compliance holder role",
+   "property": "subClassOf",
+   "filler": "ODP002_0001000"
+  },
+  {
+   "subject": "declaration of compliance rescission",
+   "property": "subClassOf",
+   "filler": "ODP001_0001000"
+  },
+  {
+   "subject": "declaration of compliance submission",
+   "property": "subClassOf",
+   "filler": "ODP001_0001000"
+  },
+  {
+   "subject": "direct participant role",
+   "property": "subClassOf",
+   "filler": "role"
+  },
+  {
+   "subject": "disqualifying medical condition",
+   "property": "subClassOf",
+   "filler": "disposition"
+  },
+  {
+   "subject": "duty not to continue unsafe flight",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty not to operate over unprotected people",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to comply with waiver conditions",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to contain hazard on loss of control",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to hold a remote pilot certificate",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to light the aircraft at night and civil twilight",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to maintain aeronautical knowledge recency",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to maintain product support and notification",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to maintain visual line of sight",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to observe operating limitations",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to obtain ATC authorization",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to perform preflight actions",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to present certificate and records",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to relabel before flight over people",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to report a safety event",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to report change of address",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to retain compliance records",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "duty to yield right of way",
+   "property": "subClassOf",
+   "filler": "ODP003_0001002"
+  },
+  {
+   "subject": "exposed rotating part",
+   "property": "subClassOf",
+   "filler": "fiat object part"
+  },
+  {
+   "subject": "flight visibility",
+   "property": "subClassOf",
+   "filler": "quality"
+  },
+  {
+   "subject": "groundspeed",
+   "property": "subClassOf",
+   "filler": "quality"
+  },
+  {
+   "subject": "groundspeed",
+   "property": "BFO_0000197",
+   "filler": "aircraft"
+  },
+  {
+   "subject": "hazardous material",
+   "property": "subClassOf",
+   "filler": "material entity"
+  },
+  {
+   "subject": "horizontal distance from cloud",
+   "property": "subClassOf",
+   "filler": "quality"
+  },
+  {
+   "subject": "horizontal distance from cloud",
+   "property": "BFO_0000197",
+   "filler": "aircraft"
+  },
+  {
+   "subject": "human being",
+   "property": "subClassOf",
+   "filler": "object"
+  },
+  {
+   "subject": "impact energy transfer disposition",
+   "property": "subClassOf",
+   "filler": "disposition"
+  },
+  {
+   "subject": "impact energy transfer disposition",
+   "property": "BFO_0000197",
+   "filler": "small unmanned aircraft"
+  },
+  {
+   "subject": "internal organ injury",
+   "property": "subClassOf",
+   "filler": "bodily injury"
+  },
+  {
+   "subject": "loss of control event",
+   "property": "subClassOf",
+   "filler": "process"
+  },
+  {
+   "subject": "means of compliance",
+   "property": "subClassOf",
+   "filler": "generically dependent continuant"
+  },
+  {
+   "subject": "multiple-aircraft operation by one person",
+   "property": "subClassOf",
+   "filler": "small UAS flight operation"
+  },
+  {
+   "subject": "night",
+   "property": "subClassOf",
+   "filler": "one-dimensional temporal region"
+  },
+  {
+   "subject": "open-air assembly",
+   "property": "subClassOf",
+   "filler": "object aggregate"
+  },
+  {
+   "subject": "open-air assembly",
+   "property": "BFO_0000115",
+   "filler": "human being"
+  },
+  {
+   "subject": "operating category label",
+   "property": "subClassOf",
+   "filler": "ODP001_0001002"
+  },
+  {
+   "subject": "operating instructions",
+   "property": "subClassOf",
+   "filler": "generically dependent continuant"
+  },
+  {
+   "subject": "operation over an open-air assembly",
+   "property": "subClassOf",
+   "filler": "operation over human beings"
+  },
+  {
+   "subject": "operation over moving vehicles",
+   "property": "subClassOf",
+   "filler": "small UAS flight operation"
+  },
+  {
+   "subject": "organization",
+   "property": "subClassOf",
+   "filler": "object aggregate"
+  },
+  {
+   "subject": "person manipulating the controls role",
+   "property": "subClassOf",
+   "filler": "ODP002_0001000"
+  },
+  {
+   "subject": "power to deny, suspend, or revoke for drug or alcohol offenses",
+   "property": "subClassOf",
+   "filler": "ODP003_0001005"
+  },
+  {
+   "subject": "power to inspect and test",
+   "property": "subClassOf",
+   "filler": "ODP003_0001005"
+  },
+  {
+   "subject": "power to rescind a declaration of compliance",
+   "property": "subClassOf",
+   "filler": "ODP003_0001005"
+  },
+  {
+   "subject": "power to waive Part 107 requirements",
+   "property": "subClassOf",
+   "filler": "ODP003_0001005"
+  },
+  {
+   "subject": "preflight assessment",
+   "property": "subClassOf",
+   "filler": "process"
+  },
+  {
+   "subject": "preflight condition check",
+   "property": "subClassOf",
+   "filler": "process"
+  },
+  {
+   "subject": "prohibited or restricted area",
+   "property": "subClassOf",
+   "filler": "airspace region"
+  },
+  {
+   "subject": "property damage magnitude",
+   "property": "subClassOf",
+   "filler": "quality"
+  },
+  {
+   "subject": "property item",
+   "property": "subClassOf",
+   "filler": "material entity"
+  },
+  {
+   "subject": "recurrent training",
+   "property": "subClassOf",
+   "filler": "process"
+  },
+  {
+   "subject": "remote identification broadcast",
+   "property": "subClassOf",
+   "filler": "process"
+  },
+  {
+   "subject": "remote pilot certificate document",
+   "property": "subClassOf",
+   "filler": "ODP001_0001002"
+  },
+  {
+   "subject": "remote pilot certificate holder role",
+   "property": "subClassOf",
+   "filler": "ODP002_0001000"
+  },
+  {
+   "subject": "remote pilot certificate issuance",
+   "property": "subClassOf",
+   "filler": "ODP002_0001002"
+  },
+  {
+   "subject": "remote pilot certificate with a small UAS rating",
+   "property": "subClassOf",
+   "filler": "ODP001_0001001"
+  },
+  {
+   "subject": "remote pilot in command role",
+   "property": "subClassOf",
+   "filler": "ODP002_0001000"
+  },
+  {
+   "subject": "reportable bone fracture",
+   "property": "subClassOf",
+   "filler": "bodily injury"
+  },
+  {
+   "subject": "reportable burn",
+   "property": "subClassOf",
+   "filler": "bodily injury"
+  },
+  {
+   "subject": "reportable property damage event",
+   "property": "subClassOf",
+   "filler": "process"
+  },
+  {
+   "subject": "safety defect",
+   "property": "subClassOf",
+   "filler": "disposition"
+  },
+  {
+   "subject": "safety event report",
+   "property": "subClassOf",
+   "filler": "generically dependent continuant"
+  },
+  {
+   "subject": "safety event report submission",
+   "property": "subClassOf",
+   "filler": "ODP001_0001000"
+  },
+  {
+   "subject": "severe hemorrhage or nerve, muscle, or tendon damage",
+   "property": "subClassOf",
+   "filler": "bodily injury"
+  },
+  {
+   "subject": "small UAS flight operation",
+   "property": "subClassOf",
+   "filler": "process"
+  },
+  {
+   "subject": "small UAS flight operation",
+   "property": "BFO_0000057",
+   "filler": "small unmanned aircraft"
+  },
+  {
+   "subject": "small UAS operator role",
+   "property": "subClassOf",
+   "filler": "ODP002_0001000"
+  },
+  {
+   "subject": "small UAS owner role",
+   "property": "subClassOf",
+   "filler": "ODP002_0001000"
+  },
+  {
+   "subject": "small unmanned aircraft system",
+   "property": "subClassOf",
+   "filler": "object aggregate"
+  },
+  {
+   "subject": "small unmanned aircraft system",
+   "property": "BFO_0000178",
+   "filler": "small unmanned aircraft"
+  },
+  {
+   "subject": "small unmanned aircraft system",
+   "property": "BFO_0000178",
+   "filler": "control station"
+  },
+  {
+   "subject": "takeoff weight",
+   "property": "subClassOf",
+   "filler": "quality"
+  },
+  {
+   "subject": "takeoff weight",
+   "property": "BFO_0000197",
+   "filler": "aircraft"
+  },
+  {
+   "subject": "unmanned aircraft",
+   "property": "subClassOf",
+   "filler": "aircraft"
+  },
+  {
+   "subject": "vehicle",
+   "property": "subClassOf",
+   "filler": "object"
+  },
+  {
+   "subject": "vertical distance below cloud",
+   "property": "subClassOf",
+   "filler": "quality"
+  },
+  {
+   "subject": "vertical distance below cloud",
+   "property": "BFO_0000197",
+   "filler": "aircraft"
+  },
+  {
+   "subject": "visual line of sight operation",
+   "property": "subClassOf",
+   "filler": "small UAS flight operation"
+  },
+  {
+   "subject": "visual observer role",
+   "property": "subClassOf",
+   "filler": "ODP002_0001000"
+  },
+  {
+   "subject": "waiver issuance",
+   "property": "subClassOf",
+   "filler": "ODP002_0001002"
+  }
+ ]
+}

@@ -226,6 +226,33 @@ RULES:
     "(example ...)" or an "example" prefix in a label; reuse is expressed by
     reusing the IRI. An individual you make up to illustrate a class, rather
     than one the text refers to, sets `illustrative: true`.
+21. NUMBERS ARE AXIOMS, NOT PROSE. When the text bounds a measurable
+    attribute with a number and a unit ("weighing less than 55 pounds",
+    "not exceeding 4 g per day", "at least 18 years of age", "a tolerance of
+    at most 0.05 mm", "within 10 calendar days"), add a `quantity_constraints`
+    entry on the class the bound constrains: the measured `quality` (reuse an
+    existing quality class by IRI if there is one), the `comparator` exactly
+    as the text words it (less than = lt, not more than / at most / up to /
+    within / or less = le, more than / exceeds = gt, at least / not less than
+    / or more = ge, between = range), the `value` (and `value_high` for a
+    range) and the `unit`. A bound on something that takes part in a process
+    (the aircraft in a flight) uses path "participant" with the participant
+    class. A bound that limits what may be DONE ("may not exceed 87 knots",
+    "no more than 4 g per day", "within 10 days of") rather than what makes
+    something a kind sets `constrains: "conduct"`; the write path then also
+    mints the class of its violations. When the prompt lists STATED
+    QUANTITIES, each bounded one must be encoded. Keep the number in the
+    definition too, but never ONLY there.
+22. DEFINITIONS THAT DEFINE ARE EQUIVALENCES. When the text gives
+    necessary AND sufficient conditions ("X means ...", "X is defined as
+    ...", "X refers to ...", "an X is a Y that ..." stated as a definition),
+    set `defined: true` on X and state every differentia as a relation or a
+    quantity constraint on X, so the reasoner can classify instances into X.
+    A text that only says every X is a Y, or gives a necessary condition, is
+    not a definition: leave `defined` false. A class's `source_span` must be
+    the passage that names and defines THAT term; if the source uses the
+    term without defining it, set definition_status "absent-in-source"
+    rather than crediting another passage.
 
 CURRENT WORKING ONTOLOGY CONTEXT:
 
@@ -260,7 +287,15 @@ Respond with ONLY a JSON object matching this schema:
       "source_span": null or "verbatim supporting text",
       "definition_status": null or "absent-in-source",
       "distinct_from": null or "IRI of an existing near-synonym the text distinguishes",
-      "illustrative": false
+      "illustrative": false,
+      "defined": false or true (the text gives necessary and sufficient conditions, rule 22),
+      "quantity_constraints": [
+        {{"quality": "takeoff weight", "quality_iri": null or "working:...", "quality_bfo": "BFO_0000019",
+          "comparator": "lt|le|gt|ge|eq|range", "value": 55, "value_high": null, "unit": "pound",
+          "path": "bearer" or "participant", "participant": null or "working:...",
+          "constrains": "kind" or "conduct",
+          "source_span": "verbatim text of the bound"}}
+      ]
     }}
   ],
   "relations": [

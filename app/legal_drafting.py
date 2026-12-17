@@ -192,6 +192,8 @@ def stamp_provenance(proposal, claim: dict) -> None:
     quote = (claim.get("source_quote") or "") if verified else ""
     sentence = claim.get("source_sentence") or ""
     act = claim.get("act_id") or claim.get("act_title") or None
+    from . import evidence
+    source_tier = evidence.tier_for_claim(claim)
     for ent in getattr(proposal, "entities", []) or []:
         span = (getattr(ent, "source_span", None) or "").strip()
         ok = span and ((quote and quote_is_verbatim(span, quote)) or
@@ -203,7 +205,14 @@ def stamp_provenance(proposal, claim: dict) -> None:
         if legal:
             ent.source_locator = claim.get("locator") or "unknown"
             ent.source_act = act
+        elif claim.get("locator"):
+            # SPEC-extraction-precision 4.5: section locators in any genre.
+            ent.source_locator = claim["locator"]
         ent.claim_text = claim.get("claim") or None
+        # SPEC-extraction-precision 4.3: never credit a definition above the
+        # tier of the source that states it.
+        if getattr(ent, "definition", None) and (source_tier or getattr(ent, "evidence_tier", None)):
+            ent.evidence_tier = evidence.clamp(getattr(ent, "evidence_tier", None), source_tier)
 
 
 # ------------------------------------------------------------- the checks

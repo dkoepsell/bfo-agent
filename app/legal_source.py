@@ -61,7 +61,8 @@ _CELEX_TYPE = {"regulation": "R", "directive": "L", "decision": "D"}
 
 
 def detect_act(text: str) -> tuple[str, str]:
-    """Best-effort (act_id, act_title) from the first EU act cited in ``text``.
+    """Best-effort (act_id, act_title) from the first EU act cited in ``text``,
+    or, failing that, a CFR part ("14 CFR 107").
 
     Returns CELEX ids ("32016R0679" for Regulation (EU) 2016/679). Returns
     ("", "") when nothing is recognised; the caller then relies on a
@@ -83,7 +84,20 @@ def detect_act(text: str) -> tuple[str, str]:
             year = ("19" if int(year) > 50 else "20") + year
         return (f"3{year}{_CELEX_TYPE[kind.lower()]}{int(num):04d}",
                 " ".join(m.group(0).split()))
+    m = _CFR_ACT.search(head)
+    if m:
+        title, part = m.group(1), m.group(2)
+        return f"{title} CFR {part}", " ".join(m.group(0).split())
+    m = _CFR_PART_HEAD.search(head)
+    if m:
+        return f"CFR {m.group(1)}", " ".join(m.group(0).split())
     return "", ""
+
+
+# "14 CFR Part 107", "49 CFR part 830"; and, when no title number is given,
+# the eCFR part heading "PART 107—SMALL UNMANNED AIRCRAFT SYSTEMS".
+_CFR_ACT = re.compile(r"\b(\d{1,2})\s+C\.?F\.?R\.?\s+[Pp]art\s+(\d+)\b")
+_CFR_PART_HEAD = re.compile(r"^\s*PART\s+(\d+)\s*[-–—]\s*([A-Z][A-Z ,;()'&-]+)$", re.M)
 
 
 # ----------------------------------------------------- verbatim matching
@@ -156,6 +170,13 @@ _BLOCKS = {
             "chaptertitle", "sectiontitle", "lawtitle"},
     "xhtml": {"p", "div", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6",
               "br", "table", "section", "article"},
+    # eCFR (www.ecfr.gov versioner API, GPO bulk XML): DIV1 to DIV9 nest
+    # title to section; each carries a HEAD ("§ 107.31 Visual line of sight
+    # aircraft operation."), which must stay a line of its own so the reader
+    # sees the section heading.
+    "ecfr": {"div1", "div2", "div3", "div4", "div5", "div6", "div7", "div8", "div9",
+             "head", "hd", "p", "fp", "extract", "auth", "source", "cita", "edno",
+             "secauth", "appro", "note", "li"},
 }
 # Inline elements that must be followed by a line break (JLT puts the
 # article number in ArticleTitle *after* the caption).
@@ -163,7 +184,7 @@ _LINE_AFTER = {"jlt": {"articletitle", "articlecaption"}}
 
 
 def detect_format(raw: str) -> str:
-    """"formex" | "akn" | "jlt" | "xhtml" | "text"."""
+    """"formex" | "akn" | "jlt" | "ecfr" | "xhtml" | "text"."""
     head = (raw or "").lstrip()[:5000]
     if not head.startswith("<"):
         return "text"
@@ -174,6 +195,9 @@ def detect_format(raw: str) -> str:
         return "formex"
     if "<law" in low and ("<lawbody" in low or "<article num" in low or "<lawnum" in low):
         return "jlt"
+    if re.search(r"<(ecfr|div[1-9])\b[^>]*\btype=\"(?:title|chapter|subchap|part|subpart|section)\"", low) \
+            or "<ecfr" in low:
+        return "ecfr"
     if "<html" in low or "<body" in low or "<p" in low or "<div" in low:
         return "xhtml"
     return "text"
@@ -214,7 +238,7 @@ def _xml_to_text(raw: str, fmt: str) -> str:
 
     def walk(el):
         tag = _local_tag(el.tag) if isinstance(el.tag, str) else ""
-        if tag in ("note", "authorialnote", "footnote", "ref.doc.oj"):
+        if tag in ("note", "authorialnote", "footnote", "ref.doc.oj") and fmt != "ecfr":
             if el.tail:
                 parts.append(el.tail)
             return
@@ -232,8 +256,37 @@ def _xml_to_text(raw: str, fmt: str) -> str:
             parts.append(el.tail)
 
     root = ET.fromstring(raw.encode("utf-8") if isinstance(raw, str) else raw)
+    if fmt == "ecfr":
+        cite = _ecfr_citation(root)
+        if cite:
+            parts.append(cite + "\n")
     walk(root)
     return _emit_text(parts)
+
+
+def _ecfr_citation(root) -> str:
+    """'14 CFR Part 107' from the eCFR XML, when it says so: the
+    hierarchy_metadata attribute (JSON with a 'citation') that the versioner
+    API puts on each DIV, or a title number on an enclosing DIV1."""
+    import json as _json
+    for el in root.iter():
+        meta = el.attrib.get("hierarchy_metadata") or el.attrib.get("HIERARCHY_METADATA")
+        if meta:
+            try:
+                cite = _json.loads(meta).get("citation")
+            except ValueError:
+                cite = None
+            if cite:
+                return str(cite)
+    title = part = None
+    for el in root.iter():
+        typ = (el.attrib.get("TYPE") or el.attrib.get("type") or "").upper()
+        n = el.attrib.get("N") or el.attrib.get("n")
+        if typ == "TITLE" and n and not title:
+            title = n
+        if typ == "PART" and n and not part:
+            part = n
+    return f"{title} CFR Part {part}" if title and part else ""
 
 
 def _html_to_text(raw: str) -> str:
@@ -299,7 +352,7 @@ def to_text(raw: str) -> tuple[str, str]:
 _ARTICLE = re.compile(r"^\s*(?:Article|ARTICLE|Art\.)\s+(\d+[a-z]?)\b\.?\s*(.*)$")
 _SECTION = re.compile(r"^\s*(?:Section|SECTION|Sec\.)\s+(\d+[a-z]?)\b\.?\s*(.*)$")
 _RULE = re.compile(r"^\s*(?:Rule|RULE)\s+(\d+[a-z]?)\b\.?\s*(.*)$")
-_PARA_SIGN = re.compile(r"^\s*§+\s*(\d+[a-z]?)\b\.?\s*(.*)$")
+_PARA_SIGN = re.compile(r"^\s*§+\s*(\d+(?:\.\d+)?[a-z]?)\b\.?\s*(.*)$")
 _DCFR = re.compile(r"^\s*([IVX]+\.\s?[-–]\s?\d+:\d+[a-z]?)\b\s*(.*)$")
 _PARAGRAPH = re.compile(r"^\s*(\d{1,3})\.\s+\S")
 _POINT = re.compile(r"^\s*\((\d{1,3}|[a-z]{1,4})\)\s+\S")
